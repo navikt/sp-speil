@@ -52,7 +52,7 @@ export const VenstremenyBeregnetPeriode = ({
 
 interface BeregnetPeriodeinnholdProps extends VenstremenyBeregnetPeriodeProps {
     visUtbetaling: boolean;
-    // Tagger, sykmeldingsperiode og skjæringstidspunkt hører til vedtaksperioden
+    // Tagger, sykmeldingsperiode og beløp for perioden hører til vedtaksperioden
     visPeriodeinfo?: boolean;
 }
 
@@ -97,6 +97,7 @@ export function BeregnetPeriodeinnhold({
                 periodePersonNettoBeløp={personTotalbeløp}
                 gammeltTotalbeløp={forrigeBehandlingPeriode ? gammeltTotalbeløp : undefined}
                 inntektsforhold={inntektsforhold}
+                visPeriodeinfo={visPeriodeinfo}
             />
             <HarVurderbareVarsler person={currentPerson} />
             <HarBeslutteroppgaver person={currentPerson} />
@@ -107,11 +108,12 @@ export function BeregnetPeriodeinnhold({
                     inntektsforholdReferanse={tilReferanse(inntektsforhold)}
                 />
             )}
-            {utbetalingsbeskjeder.map(({ grad, tekst }, index) => (
-                <Alert variant={grad} key={index}>
-                    <BodyShort>{tekst}</BodyShort>
-                </Alert>
-            ))}
+            {visPeriodeinfo &&
+                utbetalingsbeskjeder.map(({ grad, tekst }, index) => (
+                    <Alert variant={grad} key={index}>
+                        <BodyShort>{tekst}</BodyShort>
+                    </Alert>
+                ))}
         </>
     );
 }

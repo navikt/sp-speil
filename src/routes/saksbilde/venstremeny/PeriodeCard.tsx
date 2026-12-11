@@ -232,12 +232,12 @@ const PeriodeCardUberegnet = ({
                             </>
                         )}
                         <SykmeldingsperiodeRow periode={periode} />
-                        <SkjæringstidspunktRow
-                            periodetype={periode.periodetype}
-                            skjæringstidspunkt={periode.skjaeringstidspunkt}
-                        />
                     </>
                 )}
+                <SkjæringstidspunktRow
+                    periodetype={periode.periodetype}
+                    skjæringstidspunkt={periode.skjaeringstidspunkt}
+                />
                 <InntektsforholdRow inntektsforhold={inntektsforhold} />
             </section>
         </div>
@@ -288,15 +288,11 @@ const PeriodeCardBeregnet = ({
                 </span>
             )}
             <section className={styles.grid}>
-                {visPeriodeinfo && (
-                    <>
-                        <SykmeldingsperiodeRow periode={periode} />
-                        <SkjæringstidspunktRow
-                            periodetype={periode.periodetype}
-                            skjæringstidspunkt={periode.skjaeringstidspunkt}
-                        />
-                    </>
-                )}
+                {visPeriodeinfo && <SykmeldingsperiodeRow periode={periode} />}
+                <SkjæringstidspunktRow
+                    periodetype={periode.periodetype}
+                    skjæringstidspunkt={periode.skjaeringstidspunkt}
+                />
                 <MaksdatoRow activePeriod={periode} dødsdato={dødsdato} />
                 <InntektsforholdRow inntektsforhold={inntektsforhold} />
             </section>

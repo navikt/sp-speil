@@ -31,6 +31,7 @@ interface UtbetalingCardProps {
     periodeArbeidsgiverNettoBeløp: number;
     gammeltTotalbeløp?: number;
     inntektsforhold: Inntektsforhold;
+    visPeriodeinfo?: boolean;
 }
 
 const UtbetalingCardBeregnet = ({
@@ -43,6 +44,7 @@ const UtbetalingCardBeregnet = ({
     periodeArbeidsgiverNettoBeløp,
     gammeltTotalbeløp,
     inntektsforhold,
+    visPeriodeinfo = true,
 }: UtbetalingCardProps): ReactElement => {
     return (
         <section className={styles.Card}>
@@ -57,25 +59,35 @@ const UtbetalingCardBeregnet = ({
                         }
                     />
                 )}
-                <BodyShort>Utbetalingsdager</BodyShort>
-                <BodyShort>{antallUtbetalingsdager}</BodyShort>
+                {visPeriodeinfo && (
+                    <>
+                        <BodyShort>Utbetalingsdager</BodyShort>
+                        <BodyShort>{antallUtbetalingsdager}</BodyShort>
+                    </>
+                )}
             </div>
-            {gammeltTotalbeløp !== undefined && (
-                <Differansevisning
-                    gammeltTotalbeløp={gammeltTotalbeløp}
-                    differanse={periodePersonNettoBeløp + periodeArbeidsgiverNettoBeløp - gammeltTotalbeløp}
-                />
-            )}
-            <BeløpTilUtbetaling
-                utbetaling={utbetaling}
-                arbeidsgiversimulering={arbeidsgiversimulering}
-                personsimulering={personsimulering}
-                periodePersonNettoBeløp={periodePersonNettoBeløp}
-                periodeArbeidsgiverNettoBeløp={periodeArbeidsgiverNettoBeløp}
-                inntektsforhold={inntektsforhold}
-            />
-            {!arbeidsgiversimulering && !personsimulering && utbetaling.status !== ApiUtbetalingstatus.ANNULLERT && (
-                <BodyShort className={styles.ErrorMessage}>Mangler simulering</BodyShort>
+            {visPeriodeinfo && (
+                <>
+                    {gammeltTotalbeløp !== undefined && (
+                        <Differansevisning
+                            gammeltTotalbeløp={gammeltTotalbeløp}
+                            differanse={periodePersonNettoBeløp + periodeArbeidsgiverNettoBeløp - gammeltTotalbeløp}
+                        />
+                    )}
+                    <BeløpTilUtbetaling
+                        utbetaling={utbetaling}
+                        arbeidsgiversimulering={arbeidsgiversimulering}
+                        personsimulering={personsimulering}
+                        periodePersonNettoBeløp={periodePersonNettoBeløp}
+                        periodeArbeidsgiverNettoBeløp={periodeArbeidsgiverNettoBeløp}
+                        inntektsforhold={inntektsforhold}
+                    />
+                    {!arbeidsgiversimulering &&
+                        !personsimulering &&
+                        utbetaling.status !== ApiUtbetalingstatus.ANNULLERT && (
+                            <BodyShort className={styles.ErrorMessage}>Mangler simulering</BodyShort>
+                        )}
+                </>
             )}
         </section>
     );

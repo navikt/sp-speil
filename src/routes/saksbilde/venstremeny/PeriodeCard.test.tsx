@@ -22,18 +22,18 @@ describe('PeriodeCard', () => {
         expect(screen.getByRole('img', { name: 'Maksdato' })).toBeInTheDocument();
     });
 
-    it('skjuler tagger, sykmeldingsperiode og skjæringstidspunkt for en beregnet periode uten periodeinfo', () => {
+    it('skjuler tagger og sykmeldingsperiode for en beregnet periode uten periodeinfo', () => {
         render(
             <PeriodeCard.Beregnet periode={beregnetPeriode} inntektsforhold={arbeidsgiver} visPeriodeinfo={false} />,
         );
 
         expect(screen.queryByText('Søknad')).not.toBeInTheDocument();
         expect(screen.queryByRole('img', { name: 'Sykmeldingsperiode' })).not.toBeInTheDocument();
-        expect(screen.queryByRole('img', { name: 'Skjæringstidspunkt' })).not.toBeInTheDocument();
+        expect(screen.getByRole('img', { name: 'Skjæringstidspunkt' })).toBeInTheDocument();
         expect(screen.getByRole('img', { name: 'Maksdato' })).toBeInTheDocument();
     });
 
-    it('skjuler tagger, sykmeldingsperiode og skjæringstidspunkt for en uberegnet periode uten periodeinfo', () => {
+    it('skjuler tagger og sykmeldingsperiode for en uberegnet periode uten periodeinfo', () => {
         render(
             <PeriodeCard.Uberegnet
                 periode={enUberegnetPeriode()}
@@ -44,6 +44,6 @@ describe('PeriodeCard', () => {
 
         expect(screen.queryByText('Førstegang.')).not.toBeInTheDocument();
         expect(screen.queryByRole('img', { name: 'Sykmeldingsperiode' })).not.toBeInTheDocument();
-        expect(screen.queryByRole('img', { name: 'Skjæringstidspunkt' })).not.toBeInTheDocument();
+        expect(screen.getByRole('img', { name: 'Skjæringstidspunkt' })).toBeInTheDocument();
     });
 });
