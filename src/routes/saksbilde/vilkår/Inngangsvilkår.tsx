@@ -21,7 +21,6 @@ import { useSerPåTidligereBehandling } from '@state/inntektsforhold/inntektsfor
 import { useNySidemeny } from '@state/toggles';
 import { DateString } from '@typer/shared';
 import { getFormattedDateString, getFormattedDatetimeString } from '@utils/date';
-import { cn } from '@utils/tw';
 
 import { SykepengegrunnlagVilkår } from './SykepengegrunnlagVilkår';
 import { VilkårsutfallKort } from './VilkårsutfallKort';
@@ -111,8 +110,87 @@ export function InngangsvilkårWithContent({
         setÅpentSkjema('medlemskap');
     }
 
+    const vilkår = (
+        <>
+            {opptjeningsvurdering.erOverførtFraInfotrygd ? (
+                <VilkårsutfallKort
+                    tittel="Opptjeningstid"
+                    utfall={opptjeningsvurdering.utfall}
+                    vurdertTekst="Vurdert i Infotrygd"
+                />
+            ) : (
+                <Opptjening
+                    personPseudoId={personPseudoId}
+                    opptjeningsvurdering={opptjeningsvurdering}
+                    endringer={opptjeningsendringer}
+                    readOnly={readOnly}
+                    serPåTidligereBehandling={serPåTidligereBehandling}
+                    vurderer={vurdererOpptjening}
+                    onVurder={vurder}
+                />
+            )}
+            <SykepengegrunnlagVilkår
+                vilkårsgrunnlag={vilkårsgrunnlag}
+                alderVedSkjæringstidspunkt={alderVedSkjæringstidspunkt}
+                vurdertTekst={vurdertTekst}
+            />
+            <Medlemskap
+                medlemskapsvurdering={medlemskapsvurdering}
+                endringer={medlemskapsendringer}
+                readOnly={readOnly}
+                serPåTidligereBehandling={serPåTidligereBehandling}
+                vurderer={vurdererMedlemskap}
+                onVurder={vurderMedlemskap}
+            />
+        </>
+    );
+    const opptjeningsskjema = !serPåTidligereBehandling && vurdererOpptjening && skjæringstidspunkt !== undefined && (
+        <OpptjeningsvurderingSkjema
+            personPseudoId={personPseudoId}
+            skjæringstidspunkt={skjæringstidspunkt}
+            onOverstyrt={opptjeningsvurdering.onOverstyrt}
+            onLukk={() => setÅpentSkjema(null)}
+        />
+    );
+    const medlemskapsskjema = !serPåTidligereBehandling && vurdererMedlemskap && medlemskapsdata !== undefined && (
+        <MedlemskapsvurderingSkjema
+            personPseudoId={personPseudoId}
+            skjæringstidspunkt={medlemskapsdata.skjæringstidspunkt}
+            gjeldendeMedlemskapsvurderingId={medlemskapsdata.medlemskapsvurdering.id}
+            onOverstyrt={medlemskapsvurdering.onOverstyrt}
+            onLukk={() => setÅpentSkjema(null)}
+        />
+    );
+
+    if (nySidemeny) {
+        // Vurderingspanelet starter rett under fanene og går helt ut til sidemenyen
+        return (
+            <HStack wrap={false} align="stretch">
+                <Box className="basis-[64%]" paddingBlock="space-32 space-64" paddingInline="space-24 space-0">
+                    <VStack gap="space-16">
+                        <VStack gap="space-4">
+                            <Heading level="2" size="medium">
+                                Inngangsvilkår
+                            </Heading>
+                            <BodyShort size="small" spacing>
+                                {`Inngangsvilkår ved skjæringstidspunktet ${getFormattedDateString(vilkårsgrunnlag.skjaeringstidspunkt)}`}
+                            </BodyShort>
+                        </VStack>
+                        <VStack className="divide-y divide-ax-border-neutral-strong">{vilkår}</VStack>
+                    </VStack>
+                </Box>
+                {opptjeningsskjema && (
+                    <NyttVurderingspanel tittel="Opptjeningstid">{opptjeningsskjema}</NyttVurderingspanel>
+                )}
+                {medlemskapsskjema && (
+                    <NyttVurderingspanel tittel="Lovvalg og medlemskap">{medlemskapsskjema}</NyttVurderingspanel>
+                )}
+            </HStack>
+        );
+    }
+
     return (
-        <Box paddingBlock="space-32 space-64" paddingInline={nySidemeny ? 'space-24 space-0' : 'space-24'}>
+        <Box paddingBlock="space-32 space-64" paddingInline="space-24">
             <VStack gap="space-16">
                 <VStack gap="space-4">
                     <BodyShort spacing>
@@ -123,64 +201,9 @@ export function InngangsvilkårWithContent({
                     </Heading>
                 </VStack>
                 <HStack wrap={false} gap="space-0" align="start">
-                    <VStack
-                        className={cn(
-                            'divide-y divide-ax-border-neutral-strong',
-                            nySidemeny ? 'basis-[64%]' : 'w-164 shrink-0',
-                        )}
-                    >
-                        {opptjeningsvurdering.erOverførtFraInfotrygd ? (
-                            <VilkårsutfallKort
-                                tittel="Opptjeningstid"
-                                utfall={opptjeningsvurdering.utfall}
-                                vurdertTekst="Vurdert i Infotrygd"
-                            />
-                        ) : (
-                            <Opptjening
-                                personPseudoId={personPseudoId}
-                                opptjeningsvurdering={opptjeningsvurdering}
-                                endringer={opptjeningsendringer}
-                                readOnly={readOnly}
-                                serPåTidligereBehandling={serPåTidligereBehandling}
-                                vurderer={vurdererOpptjening}
-                                onVurder={vurder}
-                            />
-                        )}
-                        <SykepengegrunnlagVilkår
-                            vilkårsgrunnlag={vilkårsgrunnlag}
-                            alderVedSkjæringstidspunkt={alderVedSkjæringstidspunkt}
-                            vurdertTekst={vurdertTekst}
-                        />
-                        <Medlemskap
-                            medlemskapsvurdering={medlemskapsvurdering}
-                            endringer={medlemskapsendringer}
-                            readOnly={readOnly}
-                            serPåTidligereBehandling={serPåTidligereBehandling}
-                            vurderer={vurdererMedlemskap}
-                            onVurder={vurderMedlemskap}
-                        />
-                    </VStack>
-                    {!serPåTidligereBehandling && vurdererOpptjening && skjæringstidspunkt !== undefined && (
-                        <Vurderingspanel nySidemeny={nySidemeny}>
-                            <OpptjeningsvurderingSkjema
-                                personPseudoId={personPseudoId}
-                                skjæringstidspunkt={skjæringstidspunkt}
-                                onOverstyrt={opptjeningsvurdering.onOverstyrt}
-                                onLukk={() => setÅpentSkjema(null)}
-                            />
-                        </Vurderingspanel>
-                    )}
-                    {!serPåTidligereBehandling && vurdererMedlemskap && medlemskapsdata !== undefined && (
-                        <Vurderingspanel nySidemeny={nySidemeny}>
-                            <MedlemskapsvurderingSkjema
-                                personPseudoId={personPseudoId}
-                                skjæringstidspunkt={medlemskapsdata.skjæringstidspunkt}
-                                gjeldendeMedlemskapsvurderingId={medlemskapsdata.medlemskapsvurdering.id}
-                                onOverstyrt={medlemskapsvurdering.onOverstyrt}
-                                onLukk={() => setÅpentSkjema(null)}
-                            />
-                        </Vurderingspanel>
-                    )}
+                    <VStack className="w-164 shrink-0 divide-y divide-ax-border-neutral-strong">{vilkår}</VStack>
+                    {opptjeningsskjema && <Vurderingspanel>{opptjeningsskjema}</Vurderingspanel>}
+                    {medlemskapsskjema && <Vurderingspanel>{medlemskapsskjema}</Vurderingspanel>}
                 </HStack>
             </VStack>
         </Box>
@@ -233,21 +256,7 @@ function InngangsvilkårError(): ReactElement {
     );
 }
 
-function Vurderingspanel({ nySidemeny, children }: PropsWithChildren<{ nySidemeny: boolean }>): ReactElement {
-    if (nySidemeny) {
-        // Fyller resten av bredden, helt ut til sidemenyen
-        return (
-            <Box
-                className="flex-1 self-stretch border-l-2 border-ax-border-info-strong"
-                background="info-soft"
-                paddingBlock="space-16 space-64"
-                paddingInline="space-32"
-            >
-                {children}
-            </Box>
-        );
-    }
-
+function Vurderingspanel({ children }: PropsWithChildren): ReactElement {
     return (
         <>
             <span className="inline-block self-stretch border-r-[3px] border-ax-border-accent-strong" />
@@ -260,6 +269,23 @@ function Vurderingspanel({ nySidemeny, children }: PropsWithChildren<{ nySidemen
                 {children}
             </Box>
         </>
+    );
+}
+
+// Fyller resten av bredden, helt ut til sidemenyen
+function NyttVurderingspanel({ tittel, children }: PropsWithChildren<{ tittel: string }>): ReactElement {
+    return (
+        <Box
+            className="flex-1 border-l-2 border-ax-border-info-strong"
+            background="info-soft"
+            paddingBlock="space-16 space-64"
+            paddingInline="space-16"
+        >
+            <Heading level="3" size="small" spacing>
+                {tittel}
+            </Heading>
+            {children}
+        </Box>
     );
 }
 

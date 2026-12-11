@@ -438,6 +438,8 @@ describe('Inngangsvilkår', () => {
 
             expect(await screen.findByRole('button', { name: 'Lagre' })).toBeVisible();
             expect(screen.getByRole('region', { name: 'Lovvalg og medlemskap' })).toBeVisible();
+            // Én i vilkårslista og én i vurderingspanelet
+            expect(screen.getAllByRole('heading', { level: 3, name: 'Lovvalg og medlemskap' })).toHaveLength(2);
         });
 
         it('viser ingenting når grunnlaget i saksbildet ikke finnes hos spleis', async () => {

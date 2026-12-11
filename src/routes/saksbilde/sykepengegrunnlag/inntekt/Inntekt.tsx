@@ -67,12 +67,7 @@ const InntektContainer = ({ person, inntekt, vilkårsgrunnlag }: InntektContaine
             paddingInline={nySidemeny ? 'space-16 space-24' : undefined}
             className={
                 nySidemeny
-                    ? cn(
-                          'flex-1',
-                          editing
-                              ? 'border-l-2 border-ax-border-info-strong'
-                              : 'border-l border-ax-border-neutral-subtle',
-                      )
+                    ? 'flex-1 border-l-3 border-ax-border-info-strong'
                     : cn(styles.inntekt, editing && styles.editing)
             }
         >

@@ -45,6 +45,7 @@ import {
 } from '@state/tab';
 import { useNySidemeny, useNyttSaksbildeoppsett, useNyttVarseldesign, useUtviklersnacks } from '@state/toggles';
 import { ActivePeriod } from '@typer/shared';
+import { cn } from '@utils/tw';
 import { isBeregnetPeriode, isGhostPeriode, isUberegnetPeriode } from '@utils/typeguards';
 import { erSkjæringstidspunkt, lagPeriodeUrl, lagSykefraværstilfelleUrl } from '@utils/undersider';
 
@@ -258,7 +259,11 @@ export const Saksbilde = () => {
         <SaksbildevarslerOgBeskjeder
             person={person}
             periode={aktivPeriode}
-            className={nyttSaksbildeoppsett ? '[&>:first-child]:mt-(--ax-space-4)' : undefined}
+            className={cn(
+                nyttSaksbildeoppsett && '[&>:first-child]:mt-(--ax-space-4)',
+                // Strek under varslene som det blå panelet i sykepengegrunnlag starter fra
+                nySidemeny && 'border-b border-ax-border-neutral-subtleA',
+            )}
         />
     );
 

@@ -45,8 +45,8 @@ export const SykepengegrunnlagSelvstendig = ({ vilkårsgrunnlag, beregnetPeriode
                 />
             </Box>
             <Box
-                borderWidth={nySidemeny ? '0 0 0 1' : '0 0 0 3'}
-                borderColor={nySidemeny ? 'neutral-subtle' : 'neutral'}
+                borderWidth="0 0 0 3"
+                borderColor={nySidemeny ? 'info-strong' : 'neutral'}
                 background={nySidemeny ? 'info-soft' : 'accent-soft'}
                 width={nySidemeny ? undefined : '50%'}
                 flexGrow={nySidemeny ? '1' : undefined}
