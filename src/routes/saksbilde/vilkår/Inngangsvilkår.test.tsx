@@ -15,7 +15,7 @@ import {
     ApiVilkårsgrunnlagVurdering,
 } from '@io/rest/generated/spesialist.schemas';
 import { useActivePeriod } from '@state/periode';
-import { useNyttSaksbildeoppsett } from '@state/toggles';
+import { useNySidemeny, useNyttSaksbildeoppsett } from '@state/toggles';
 import { useTotrinnsvurdering } from '@state/totrinnsvurdering';
 import { enArbeidsgiver } from '@test-data/arbeidsgiver';
 import { enBehandling } from '@test-data/behandling';
@@ -34,6 +34,7 @@ vi.mock('@state/periode');
 vi.mock('@state/toggles', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@state/toggles')>()),
     useNyttSaksbildeoppsett: vi.fn(),
+    useNySidemeny: vi.fn(),
 }));
 vi.mock('@state/totrinnsvurdering', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@state/totrinnsvurdering')>()),
@@ -426,6 +427,18 @@ describe('Inngangsvilkår', () => {
                 expect(screen.queryByRole('button', { name: 'Vurder vilkår' })).not.toBeInTheDocument();
             },
         );
+
+        it('viser vurderingsskjemaet ved siden av vilkårene med ny sidemeny', async () => {
+            (useNySidemeny as Mock).mockReturnValue(true);
+            (useTotrinnsvurdering as Mock).mockReturnValue(undefined);
+            (useActivePeriod as Mock).mockReturnValue(periodeTilGodkjenning);
+            render(<Inngangsvilkår person={person} periode={periodeTilGodkjenning} />);
+
+            await userEvent.click((await vurderMedlemskapKnapp())!);
+
+            expect(await screen.findByRole('button', { name: 'Lagre' })).toBeVisible();
+            expect(screen.getByRole('region', { name: 'Lovvalg og medlemskap' })).toBeVisible();
+        });
 
         it('viser ingenting når grunnlaget i saksbildet ikke finnes hos spleis', async () => {
             fetchMock.mockImplementation((input) =>

@@ -18,8 +18,10 @@ import {
 import { sporHendelse } from '@observability/hendelser';
 import { useVilkårsgrunnlagISykefraværstilfellet } from '@saksbilde/sykepengegrunnlag/useVilkårsgrunnlagISykefraværstilfellet';
 import { useSerPåTidligereBehandling } from '@state/inntektsforhold/inntektsforhold';
+import { useNySidemeny } from '@state/toggles';
 import { DateString } from '@typer/shared';
 import { getFormattedDateString, getFormattedDatetimeString } from '@utils/date';
+import { cn } from '@utils/tw';
 
 import { SykepengegrunnlagVilkår } from './SykepengegrunnlagVilkår';
 import { VilkårsutfallKort } from './VilkårsutfallKort';
@@ -89,6 +91,7 @@ export function InngangsvilkårWithContent({
     const vurdertTekst = vurdertTekstFor(vilkårsgrunnlag, vurdering);
     const { utfall, erOverførtFraInfotrygd } = opptjeningsvurdering;
     const opptjeningErLastet = opptjeningsvurdering.data !== undefined;
+    const nySidemeny = useNySidemeny();
 
     useEffect(() => {
         if (!opptjeningErLastet) return;
@@ -109,7 +112,7 @@ export function InngangsvilkårWithContent({
     }
 
     return (
-        <Box paddingBlock="space-32 space-64" paddingInline="space-24">
+        <Box paddingBlock="space-32 space-64" paddingInline={nySidemeny ? 'space-24 space-0' : 'space-24'}>
             <VStack gap="space-16">
                 <VStack gap="space-4">
                     <BodyShort spacing>
@@ -120,7 +123,12 @@ export function InngangsvilkårWithContent({
                     </Heading>
                 </VStack>
                 <HStack wrap={false} gap="space-0" align="start">
-                    <VStack className="w-164 shrink-0 divide-y divide-ax-border-neutral-strong">
+                    <VStack
+                        className={cn(
+                            'divide-y divide-ax-border-neutral-strong',
+                            nySidemeny ? 'basis-[64%]' : 'w-164 shrink-0',
+                        )}
+                    >
                         {opptjeningsvurdering.erOverførtFraInfotrygd ? (
                             <VilkårsutfallKort
                                 tittel="Opptjeningstid"
@@ -153,7 +161,7 @@ export function InngangsvilkårWithContent({
                         />
                     </VStack>
                     {!serPåTidligereBehandling && vurdererOpptjening && skjæringstidspunkt !== undefined && (
-                        <Vurderingspanel>
+                        <Vurderingspanel nySidemeny={nySidemeny}>
                             <OpptjeningsvurderingSkjema
                                 personPseudoId={personPseudoId}
                                 skjæringstidspunkt={skjæringstidspunkt}
@@ -163,7 +171,7 @@ export function InngangsvilkårWithContent({
                         </Vurderingspanel>
                     )}
                     {!serPåTidligereBehandling && vurdererMedlemskap && medlemskapsdata !== undefined && (
-                        <Vurderingspanel>
+                        <Vurderingspanel nySidemeny={nySidemeny}>
                             <MedlemskapsvurderingSkjema
                                 personPseudoId={personPseudoId}
                                 skjæringstidspunkt={medlemskapsdata.skjæringstidspunkt}
@@ -225,7 +233,21 @@ function InngangsvilkårError(): ReactElement {
     );
 }
 
-function Vurderingspanel({ children }: PropsWithChildren): ReactElement {
+function Vurderingspanel({ nySidemeny, children }: PropsWithChildren<{ nySidemeny: boolean }>): ReactElement {
+    if (nySidemeny) {
+        // Fyller resten av bredden, helt ut til sidemenyen
+        return (
+            <Box
+                className="flex-1 self-stretch border-l-2 border-ax-border-info-strong"
+                background="info-soft"
+                paddingBlock="space-16 space-64"
+                paddingInline="space-32"
+            >
+                {children}
+            </Box>
+        );
+    }
+
     return (
         <>
             <span className="inline-block self-stretch border-r-[3px] border-ax-border-accent-strong" />

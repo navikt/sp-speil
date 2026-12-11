@@ -17,6 +17,7 @@ import {
 } from '@state/inntektsforhold/arbeidsgiver';
 import { lagArbeidsgiverReferanse } from '@state/inntektsforhold/inntektsforhold';
 import { mapOgSorterRefusjoner } from '@state/overstyring';
+import { useNySidemeny } from '@state/toggles';
 import { cn } from '@utils/tw';
 
 import { InntektOgRefusjon } from './inntektOgRefusjon/InntektOgRefusjon';
@@ -31,6 +32,7 @@ interface InntektContainerProps {
 
 const InntektContainer = ({ person, inntekt, vilkårsgrunnlag }: InntektContainerProps): ReactElement => {
     const [editing, setEditing] = useState(false);
+    const nySidemeny = useNySidemeny();
     const previousOrganisasjonsnummerRef = useRef<string | undefined>(undefined);
 
     if (previousOrganisasjonsnummerRef.current !== inntekt.arbeidsgiver) {
@@ -59,7 +61,21 @@ const InntektContainer = ({ person, inntekt, vilkårsgrunnlag }: InntektContaine
             : [];
 
     return (
-        <Box background="accent-soft" className={cn(styles.inntekt, editing && styles.editing)}>
+        <Box
+            background={nySidemeny ? 'info-soft' : 'accent-soft'}
+            paddingBlock={nySidemeny ? 'space-16 space-64' : undefined}
+            paddingInline={nySidemeny ? 'space-16 space-24' : undefined}
+            className={
+                nySidemeny
+                    ? cn(
+                          'flex-1',
+                          editing
+                              ? 'border-l-2 border-ax-border-info-strong'
+                              : 'border-l border-ax-border-neutral-subtle',
+                      )
+                    : cn(styles.inntekt, editing && styles.editing)
+            }
+        >
             {inntekt.omregnetArsinntekt != null && arbeidsgiver != null ? (
                 <InntektOgRefusjon
                     person={person}

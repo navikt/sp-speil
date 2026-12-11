@@ -8,6 +8,7 @@ import { useVilkårsgrunnlag } from '@saksbilde/sykepengegrunnlag/useVilkårsgru
 import { PersonStoreContext } from '@state/contexts/personStore';
 import { useActivePeriod, useActivePeriodWithPerson } from '@state/periode';
 import { useFetchPersonQuery } from '@state/person';
+import { useNySidemeny } from '@state/toggles';
 import { enArbeidsgiver } from '@test-data/arbeidsgiver';
 import { enArbeidsgiverinntekt } from '@test-data/arbeidsgiverinntekt';
 import { enBeregnetPeriode, enGhostPeriode } from '@test-data/periode';
@@ -76,6 +77,44 @@ describe('SykepengegrunnlagFraSpleis', () => {
         expect(screen.getByText('Beregnet månedsinntekt')).toBeVisible();
         //expect(screen.getByText('Omregnet til årsinntekt')).toBeVisible();
         //expect(screen.getByText('RAPPORTERT SISTE 3 MÅNEDER')).toBeVisible();
+        expect(screen.getAllByText(arbeidsgiver.navn)).toHaveLength(2);
+    });
+
+    it('rendrer inntektsgrunnlag og inntektspanel side om side med ny sidemeny', () => {
+        (useNySidemeny as Mock).mockReturnValue(true);
+        const arbeidsgiver = enArbeidsgiver();
+        const { organisasjonsnummer } = arbeidsgiver;
+        const person = enPerson()
+            .medArbeidsgivere([arbeidsgiver])
+            .medTilleggsinfoForInntektskilder([
+                tilleggsinfoFraEnInntektskilde({ navn: arbeidsgiver.navn, orgnummer: organisasjonsnummer }),
+            ]);
+        const inntekter = [enArbeidsgiverinntekt({ arbeidsgiver: organisasjonsnummer }).medInntektFraAOrdningen()];
+        const vilkårsgrunnlag = etVilkårsgrunnlagFraSpleis({ skjaeringstidspunkt: '2020-01-01' }).medInntekter(
+            inntekter,
+        );
+
+        (useFetchPersonQuery as Mock).mockReturnValue({ data: person });
+        (useActivePeriod as Mock).mockReturnValue(enBeregnetPeriode());
+        (useEndringerForPeriode as Mock).mockReturnValue({
+            inntektsendringer: [],
+            arbeidsforholdendringer: [],
+            dagendringer: [],
+            skjønnsfastsettingsendringer: [],
+        });
+        (useVilkårsgrunnlag as Mock).mockReturnValue(vilkårsgrunnlag);
+
+        renderWithProvider(
+            <SykepengegrunnlagFraSpleis
+                vilkårsgrunnlag={vilkårsgrunnlag}
+                organisasjonsnummer={organisasjonsnummer}
+                person={person}
+                periode={enBeregnetPeriode()}
+            />,
+        );
+
+        expect(screen.getByText('Inntektsgrunnlag')).toBeVisible();
+        expect(screen.getByText('Beregnet månedsinntekt')).toBeVisible();
         expect(screen.getAllByText(arbeidsgiver.navn)).toHaveLength(2);
     });
 

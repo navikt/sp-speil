@@ -4,6 +4,7 @@ import { Button, HStack, Heading, Loader, Skeleton, VStack } from '@navikt/ds-re
 
 import { ErrorMessageWithRefetch } from '@components/ErrorMessageWithRefetch';
 import { VilkårsutfallIkon } from '@saksbilde/vilkår/vilkårsutfall';
+import { useNySidemeny } from '@state/toggles';
 import { cn } from '@utils/tw';
 
 import { EndringsloggOpptjeningButton } from './EndringsloggOpptjeningButton';
@@ -34,6 +35,7 @@ export function Opptjening({
 }: OpptjeningProps): ReactElement {
     const { data, isLoading, isError, utfall, vurderingFor } = opptjeningsvurdering;
     const tittelId = useId();
+    const nySidemeny = useNySidemeny();
     const kanVurdere = !readOnly && !serPåTidligereBehandling;
     const kanVurdereManuelt = kanVurdere && data && !erAutomatiskOppfylt(opptjeningsvilkår(vurderingFor));
 
@@ -44,7 +46,9 @@ export function Opptjening({
             gap="space-16"
             className={cn('-mr-[3px] -ml-1 px-1 pt-2 pb-6', {
                 // Dekker den blå kanten til vurderingspanelet, så seksjonen og skjemaet henger sammen
-                'relative z-10 bg-ax-bg-accent-soft': vurderer,
+                'relative z-10': vurderer,
+                'bg-ax-bg-accent-soft': vurderer && !nySidemeny,
+                'bg-ax-bg-info-soft': vurderer && nySidemeny,
             })}
         >
             <HStack align="center" gap="space-12">

@@ -24,11 +24,7 @@ export function Sidemeny(): ReactElement {
     return (
         <HStack wrap={false} className="[grid-area:høyremeny]">
             {person && <OpenedDokument person={person} />}
-            <VStack
-                as="aside"
-                aria-label="Sidemeny"
-                className="w-[360px] shrink-0 border-l border-ax-border-neutral-subtle"
-            >
+            <VStack as="aside" aria-label="Sidemeny" className="w-[315px] shrink-0 border-l border-ax-neutral-500">
                 <Tabs defaultValue="metadata" size="small" fill>
                     <Tabs.List>
                         <Tabs.Tab value="metadata" label="Metadata" />

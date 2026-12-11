@@ -11,7 +11,7 @@ import {
     ApiVurderingskildeSaksbehandler,
 } from '@io/rest/generated/medlemskap/medlemskap.schemas';
 import { VilkårsutfallIkon, VilkårsutfallTag, VurdertAvSaksbehandler } from '@saksbilde/vilkår/vilkårsutfall';
-import { useKanOverstyreAlleMedlemskapsstatuser } from '@state/toggles';
+import { useKanOverstyreAlleMedlemskapsstatuser, useNySidemeny } from '@state/toggles';
 import { getFormattedDatetimeString } from '@utils/date';
 import { cn } from '@utils/tw';
 
@@ -38,6 +38,7 @@ export function Medlemskap({
 }: MedlemskapProps): ReactElement {
     const { vurdering, isLoading, isError, utfall, erOverførtFraInfotrygd } = medlemskapsvurdering;
     const tittelId = useId();
+    const nySidemeny = useNySidemeny();
     const kanOverstyreAlleMedlemskapsstatuser = useKanOverstyreAlleMedlemskapsstatuser();
     const statusErOverstyrbar =
         kanOverstyreAlleMedlemskapsstatuser ||
@@ -56,7 +57,9 @@ export function Medlemskap({
             aria-labelledby={tittelId}
             gap="space-16"
             className={cn('-mr-0.75 -ml-1 px-1 pt-6 pb-6', {
-                'relative z-10 bg-ax-bg-accent-soft': vurderer,
+                'relative z-10': vurderer,
+                'bg-ax-bg-accent-soft': vurderer && !nySidemeny,
+                'bg-ax-bg-info-soft': vurderer && nySidemeny,
             })}
         >
             <HStack align="center" gap="space-12">

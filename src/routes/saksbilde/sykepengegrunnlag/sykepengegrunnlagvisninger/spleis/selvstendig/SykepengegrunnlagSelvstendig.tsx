@@ -17,6 +17,7 @@ import {
 } from '@io/rest/generated/spesialist.schemas';
 import { ForsikringSeksjon } from '@saksbilde/sykepengegrunnlag/sykepengegrunnlagvisninger/spleis/selvstendig/ForsikringSeksjon';
 import { SykepengegrunnlagSelvstendigPanel } from '@saksbilde/sykepengegrunnlag/sykepengegrunnlagvisninger/spleis/selvstendig/SykepengegrunnlagSelvstendigPanel';
+import { useNySidemeny } from '@state/toggles';
 import { somPenger } from '@utils/locale';
 
 interface SykepengegrunnlagProps extends HTMLAttributes<HTMLDivElement> {
@@ -26,10 +27,13 @@ interface SykepengegrunnlagProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export const SykepengegrunnlagSelvstendig = ({ vilkårsgrunnlag, beregnetPeriode, person }: SykepengegrunnlagProps) => {
+    const nySidemeny = useNySidemeny();
+
     return (
-        <HStack>
+        <HStack wrap={nySidemeny ? false : undefined} className={nySidemeny ? 'min-h-full' : undefined}>
             <Box
-                width="50%"
+                width={nySidemeny ? undefined : '50%'}
+                className={nySidemeny ? 'basis-[64%]' : undefined}
                 paddingBlock="space-16 space-64"
                 paddingInline="space-24 space-0"
                 style={{ marginRight: '-3px', zIndex: 10 }}
@@ -41,12 +45,13 @@ export const SykepengegrunnlagSelvstendig = ({ vilkårsgrunnlag, beregnetPeriode
                 />
             </Box>
             <Box
-                borderWidth="0 0 0 3"
-                borderColor="neutral"
-                background="accent-soft"
-                width="50%"
+                borderWidth={nySidemeny ? '0 0 0 1' : '0 0 0 3'}
+                borderColor={nySidemeny ? 'neutral-subtle' : 'neutral'}
+                background={nySidemeny ? 'info-soft' : 'accent-soft'}
+                width={nySidemeny ? undefined : '50%'}
+                flexGrow={nySidemeny ? '1' : undefined}
                 paddingBlock="space-16 space-16"
-                paddingInline="space-16"
+                paddingInline={nySidemeny ? 'space-16 space-24' : 'space-16'}
             >
                 <VStack gap="space-16">
                     <HStack align="center" gap="space-8">

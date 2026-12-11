@@ -43,7 +43,7 @@ import {
     useSykefraværstilfelleFraUrl,
     useTabFraAnker,
 } from '@state/tab';
-import { useNyttSaksbildeoppsett, useNyttVarseldesign, useUtviklersnacks } from '@state/toggles';
+import { useNySidemeny, useNyttSaksbildeoppsett, useNyttVarseldesign, useUtviklersnacks } from '@state/toggles';
 import { ActivePeriod } from '@typer/shared';
 import { isBeregnetPeriode, isGhostPeriode, isUberegnetPeriode } from '@utils/typeguards';
 import { erSkjæringstidspunkt, lagPeriodeUrl, lagSykefraværstilfelleUrl } from '@utils/undersider';
@@ -119,6 +119,7 @@ export const Saksbilde = () => {
     const periodeUrlId = usePeriodeUrlIdFraUrl();
     const nyttSaksbildeoppsett = useNyttSaksbildeoppsett();
     const nyttVarseldesign = useNyttVarseldesign();
+    const nySidemeny = useNySidemeny();
     const tabgruppe = useTabgruppe();
     const navigerTilTabgruppe = useNavigerTilTabgruppe();
     const [periodetabs, setPeriodetabs] = useState<HTMLDivElement | null>(null);
@@ -336,7 +337,12 @@ export const Saksbilde = () => {
                                 {verktøylinje}
                             </>
                         )}
-                        <Box overflowX="auto">
+                        {/* Med ny sidemeny fyller fanepanelet resten av høyden, så det blå panelet når helt ned */}
+                        <Box
+                            overflowX="auto"
+                            flexGrow={nySidemeny ? '1' : undefined}
+                            className={nySidemeny ? 'flex flex-col *:grow' : undefined}
+                        >
                             {erSykefraværstilfelletAnnullert && (
                                 <>
                                     <Tabs.Panel value="sykepengegrunnlag">
