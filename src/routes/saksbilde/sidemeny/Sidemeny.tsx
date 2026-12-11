@@ -55,6 +55,8 @@ function Metadata(): ReactElement | null {
     const { loading, data: person = null } = useFetchPersonQuery();
     const aktivPeriode = useActivePeriod(person);
     const inntektsforhold = useAktivtInntektsforhold(person);
+    // Sykepengegrunnlag og inngangsvilkår gjelder hele sykefraværstilfellet, ikke én vedtaksperiode
+    const visPeriodeinfo = useTabgruppe() === 'periode';
 
     if (loading) {
         return (
@@ -83,6 +85,7 @@ function Metadata(): ReactElement | null {
                     currentPerson={person}
                     inntektsforhold={inntektsforhold}
                     visUtbetaling={false}
+                    visPeriodeinfo={visPeriodeinfo}
                 />
             </Metadataramme>
         );
@@ -96,6 +99,7 @@ function Metadata(): ReactElement | null {
                     activePeriod={aktivPeriode}
                     inntektsforhold={inntektsforhold}
                     currentPerson={person}
+                    visPeriodeinfo={visPeriodeinfo}
                 />
             </Metadataramme>
         );

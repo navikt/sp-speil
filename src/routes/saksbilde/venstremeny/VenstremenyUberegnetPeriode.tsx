@@ -23,11 +23,16 @@ export const VenstremenyUberegnetPeriode = (props: VenstremenyUberegnetPeriodePr
     </section>
 );
 
+interface UberegnetPeriodeinnholdProps extends VenstremenyUberegnetPeriodeProps {
+    visPeriodeinfo?: boolean;
+}
+
 export function UberegnetPeriodeinnhold({
     activePeriod,
     inntektsforhold,
     currentPerson,
-}: VenstremenyUberegnetPeriodeProps): ReactElement {
+    visPeriodeinfo = true,
+}: UberegnetPeriodeinnholdProps): ReactElement {
     const erCoachFagkoordinatorEllerSupersaksbehandler = useErCoachFagkoordinatorEllerSupersaksbehandler();
     const skalViseForkastknapp =
         erCoachFagkoordinatorEllerSupersaksbehandler &&
@@ -42,7 +47,11 @@ export function UberegnetPeriodeinnhold({
         ).includes(activePeriod.periodetilstand);
     return (
         <>
-            <PeriodeCard.Uberegnet periode={activePeriod} inntektsforhold={inntektsforhold} />
+            <PeriodeCard.Uberegnet
+                periode={activePeriod}
+                inntektsforhold={inntektsforhold}
+                visPeriodeinfo={visPeriodeinfo}
+            />
             <HarVurderbareVarsler person={currentPerson} />
             <HarBeslutteroppgaver person={currentPerson} />
             {skalViseForkastknapp && <ForkastFraUberegnetButton activePeriod={activePeriod} />}

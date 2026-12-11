@@ -52,6 +52,8 @@ export const VenstremenyBeregnetPeriode = ({
 
 interface BeregnetPeriodeinnholdProps extends VenstremenyBeregnetPeriodeProps {
     visUtbetaling: boolean;
+    // Tagger, sykmeldingsperiode og skjæringstidspunkt hører til vedtaksperioden
+    visPeriodeinfo?: boolean;
 }
 
 export function BeregnetPeriodeinnhold({
@@ -59,6 +61,7 @@ export function BeregnetPeriodeinnhold({
     currentPerson,
     inntektsforhold,
     visUtbetaling,
+    visPeriodeinfo = true,
 }: BeregnetPeriodeinnholdProps): ReactElement {
     const vilkårsgrunnlag = getVilkårsgrunnlag(currentPerson, activePeriod.vilkarsgrunnlagId);
 
@@ -82,6 +85,7 @@ export function BeregnetPeriodeinnhold({
                 periode={activePeriod}
                 inntektsforhold={inntektsforhold}
                 dødsdato={currentPerson.dodsdato ?? undefined}
+                visPeriodeinfo={visPeriodeinfo}
             />
             <UtbetalingCard.Beregnet
                 vilkårsgrunnlag={vilkårsgrunnlag}

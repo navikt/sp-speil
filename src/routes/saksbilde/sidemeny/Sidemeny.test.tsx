@@ -20,8 +20,17 @@ vi.mock('@state/inntektsforhold/inntektsforhold', async (importOriginal) => ({
     useAktivtInntektsforhold: vi.fn(),
 }));
 vi.mock('@saksbilde/venstremeny/VenstremenyBeregnetPeriode', () => ({
-    BeregnetPeriodeinnhold: ({ visUtbetaling }: { visUtbetaling: boolean }) => (
-        <div>Metadata for perioden{visUtbetaling && ' med utbetaling'}</div>
+    BeregnetPeriodeinnhold: ({
+        visUtbetaling,
+        visPeriodeinfo,
+    }: {
+        visUtbetaling: boolean;
+        visPeriodeinfo: boolean;
+    }) => (
+        <div>
+            Metadata for perioden{visUtbetaling && ' med utbetaling'}
+            {visPeriodeinfo && <span>Periodeinfo</span>}
+        </div>
     ),
 }));
 vi.mock('@saksbilde/venstremeny/utbetaling/Utbetaling', () => ({ Utbetaling: () => <div>Vedtaksknapper</div> }));
@@ -45,6 +54,7 @@ describe('Sidemeny', () => {
 
         expect(screen.getByRole('tab', { name: 'Metadata', selected: true })).toBeInTheDocument();
         expect(screen.getByText('Metadata for perioden')).toBeInTheDocument();
+        expect(screen.getByText('Periodeinfo')).toBeInTheDocument();
         expect(screen.getByText('Vedtaksknapper')).toBeInTheDocument();
     });
 
@@ -53,6 +63,7 @@ describe('Sidemeny', () => {
         render(<Sidemeny />);
 
         expect(screen.getByText('Metadata for perioden')).toBeInTheDocument();
+        expect(screen.queryByText('Periodeinfo')).not.toBeInTheDocument();
         expect(screen.queryByText('Vedtaksknapper')).not.toBeInTheDocument();
     });
 

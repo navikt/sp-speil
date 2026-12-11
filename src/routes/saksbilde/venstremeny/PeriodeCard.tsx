@@ -188,9 +188,14 @@ interface PeriodeCardUberegnetProps {
     periode: ApiUberegnetPeriode;
     inntektsforhold: Inntektsforhold;
     månedsbeløp?: number;
+    visPeriodeinfo?: boolean;
 }
 
-const PeriodeCardUberegnet = ({ periode, inntektsforhold }: PeriodeCardUberegnetProps): ReactElement => {
+const PeriodeCardUberegnet = ({
+    periode,
+    inntektsforhold,
+    visPeriodeinfo = true,
+}: PeriodeCardUberegnetProps): ReactElement => {
     const erVenteperiode = (
         [
             ApiPeriodetilstand.UtbetaltVenterPaEnAnnenPeriode,
@@ -208,27 +213,31 @@ const PeriodeCardUberegnet = ({ periode, inntektsforhold }: PeriodeCardUberegnet
             )}
             <ArbeidsforholdOpphørt inntektsforhold={inntektsforhold} periode={periode} />
             <section className={styles.grid}>
-                {erVenteperiode ? (
-                    <VentepølseRow />
-                ) : (
+                {visPeriodeinfo && (
                     <>
-                        <span className={styles.egenskaper}>
-                            <EgenskaperTags
-                                egenskaper={[
-                                    periode.periodetype === ApiPeriodetype.FORLENGELSE
-                                        ? ApiEgenskap.FORLENGELSE
-                                        : ApiEgenskap.FORSTEGANGSBEHANDLING,
-                                ]}
-                            />
-                        </span>
-                        <span />
+                        {erVenteperiode ? (
+                            <VentepølseRow />
+                        ) : (
+                            <>
+                                <span className={styles.egenskaper}>
+                                    <EgenskaperTags
+                                        egenskaper={[
+                                            periode.periodetype === ApiPeriodetype.FORLENGELSE
+                                                ? ApiEgenskap.FORLENGELSE
+                                                : ApiEgenskap.FORSTEGANGSBEHANDLING,
+                                        ]}
+                                    />
+                                </span>
+                                <span />
+                            </>
+                        )}
+                        <SykmeldingsperiodeRow periode={periode} />
+                        <SkjæringstidspunktRow
+                            periodetype={periode.periodetype}
+                            skjæringstidspunkt={periode.skjaeringstidspunkt}
+                        />
                     </>
                 )}
-                <SykmeldingsperiodeRow periode={periode} />
-                <SkjæringstidspunktRow
-                    periodetype={periode.periodetype}
-                    skjæringstidspunkt={periode.skjaeringstidspunkt}
-                />
                 <InntektsforholdRow inntektsforhold={inntektsforhold} />
             </section>
         </div>
@@ -239,9 +248,15 @@ interface PeriodeCardBeregnetProps {
     periode: ApiBeregnetPeriode;
     inntektsforhold: Inntektsforhold;
     dødsdato?: DateString;
+    visPeriodeinfo?: boolean;
 }
 
-const PeriodeCardBeregnet = ({ periode, inntektsforhold, dødsdato }: PeriodeCardBeregnetProps): ReactElement => {
+const PeriodeCardBeregnet = ({
+    periode,
+    inntektsforhold,
+    dødsdato,
+    visPeriodeinfo = true,
+}: PeriodeCardBeregnetProps): ReactElement => {
     const egenskaper = periode.egenskaper.map((it) => it.egenskap);
     const jordbrukerReindrift = egenskaper.includes(ApiEgenskap.JORDBRUKER_REINDRIFT);
 
@@ -267,15 +282,21 @@ const PeriodeCardBeregnet = ({ periode, inntektsforhold, dødsdato }: PeriodeCar
     return (
         <div>
             <ArbeidsforholdOpphørt inntektsforhold={inntektsforhold} periode={periode} />
-            <span className={styles.egenskaper}>
-                {erVenteperiode ? <VentepølseRow /> : <EgenskaperTags egenskaper={egenskaperForVisning} />}
-            </span>
+            {visPeriodeinfo && (
+                <span className={styles.egenskaper}>
+                    {erVenteperiode ? <VentepølseRow /> : <EgenskaperTags egenskaper={egenskaperForVisning} />}
+                </span>
+            )}
             <section className={styles.grid}>
-                <SykmeldingsperiodeRow periode={periode} />
-                <SkjæringstidspunktRow
-                    periodetype={periode.periodetype}
-                    skjæringstidspunkt={periode.skjaeringstidspunkt}
-                />
+                {visPeriodeinfo && (
+                    <>
+                        <SykmeldingsperiodeRow periode={periode} />
+                        <SkjæringstidspunktRow
+                            periodetype={periode.periodetype}
+                            skjæringstidspunkt={periode.skjaeringstidspunkt}
+                        />
+                    </>
+                )}
                 <MaksdatoRow activePeriod={periode} dødsdato={dødsdato} />
                 <InntektsforholdRow inntektsforhold={inntektsforhold} />
             </section>
