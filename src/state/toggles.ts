@@ -3,6 +3,7 @@ import { useAtom, useAtomValue } from 'jotai';
 import type { SetStateAction } from 'react';
 
 import { erUtvikling } from '@/env';
+import { useMounted } from '@hooks/useMounted';
 import { atomWithLocalStorage, atomWithSessionStorage } from '@state/jotai';
 
 export type ToggleState = {
@@ -79,10 +80,13 @@ export function useNyttSaksbildeoppsett(): boolean {
     return useAtomValue(toggleState).nyttSaksbildeoppsett && erUtvikling;
 }
 
-// Bygger på tabgruppene i nytt saksbildeoppsett, så den virker bare når begge er på
+// Bygger på tabgruppene i nytt saksbildeoppsett, så den virker bare når begge er på.
+// Serveren kjenner ikke togglene i sessionStorage og rendrer venstremenyen. Sidemenyen venter derfor
+// til etter hydrering, ellers forkaster React server-HTML-en og klientrendrer hele siden.
 export function useNySidemeny(): boolean {
     const { nyttSaksbildeoppsett, nySidemeny } = useAtomValue(toggleState);
-    return nyttSaksbildeoppsett && nySidemeny && erUtvikling;
+    const mounted = useMounted();
+    return mounted && nyttSaksbildeoppsett && nySidemeny && erUtvikling;
 }
 
 export const useUtviklersnacks = (): boolean => useAtomValue(utviklersnacksState);
