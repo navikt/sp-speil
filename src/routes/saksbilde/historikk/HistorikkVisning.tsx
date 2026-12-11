@@ -55,24 +55,45 @@ export function HistorikkVisning({
                             <BodyShort size="small">{getHistorikkTitle(filter)}</BodyShort>
                             <XKnapp tittel="Lukk historikk" onClick={lukkHistorikk} />
                         </HStack>
-                        <VStack as="ul" paddingInline="space-16" paddingBlock="space-0 space-32">
-                            {filter !== 'Dokument' && filter !== 'Overstyring' && (
-                                <Notat vedtaksperiodeId={vedtaksperiodeId} />
-                            )}
-                            {historikk.map((hendelse: HendelseObject, index) => (
-                                <HendelseRenderer
-                                    key={`${hendelse.type}-${hendelse.id}-${index}`}
-                                    hendelse={hendelse}
-                                    person={person}
-                                    erAnnullertBeregnetPeriode={erAnnullertBeregnetPeriode}
-                                />
-                            ))}
-                        </VStack>
+                        <HistorikkListe
+                            person={person}
+                            historikk={historikk}
+                            filter={filter}
+                            vedtaksperiodeId={vedtaksperiodeId}
+                            erAnnullertBeregnetPeriode={erAnnullertBeregnetPeriode}
+                        />
                     </VStack>
                 </div>
             </JusterbarSidemeny>
             {visHøyremeny && <OpenedDokument person={person} />}
             <Historikkmeny />
         </HStack>
+    );
+}
+
+type HistorikkListeProps = Pick<
+    HistorikkVisningProps,
+    'person' | 'historikk' | 'filter' | 'vedtaksperiodeId' | 'erAnnullertBeregnetPeriode'
+>;
+
+export function HistorikkListe({
+    person,
+    historikk,
+    filter,
+    vedtaksperiodeId,
+    erAnnullertBeregnetPeriode,
+}: HistorikkListeProps): ReactElement {
+    return (
+        <VStack as="ul" paddingInline="space-16" paddingBlock="space-0 space-32">
+            {filter !== 'Dokument' && filter !== 'Overstyring' && <Notat vedtaksperiodeId={vedtaksperiodeId} />}
+            {historikk.map((hendelse: HendelseObject, index) => (
+                <HendelseRenderer
+                    key={`${hendelse.type}-${hendelse.id}-${index}`}
+                    hendelse={hendelse}
+                    person={person}
+                    erAnnullertBeregnetPeriode={erAnnullertBeregnetPeriode}
+                />
+            ))}
+        </VStack>
     );
 }

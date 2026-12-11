@@ -17,11 +17,17 @@ interface VenstremenyUberegnetPeriodeProps {
     currentPerson: ApiSaksbildePerson;
 }
 
-export const VenstremenyUberegnetPeriode = ({
+export const VenstremenyUberegnetPeriode = (props: VenstremenyUberegnetPeriodeProps): ReactElement => (
+    <section className={styles.Venstremeny}>
+        <UberegnetPeriodeinnhold {...props} />
+    </section>
+);
+
+export function UberegnetPeriodeinnhold({
     activePeriod,
     inntektsforhold,
     currentPerson,
-}: VenstremenyUberegnetPeriodeProps): ReactElement => {
+}: VenstremenyUberegnetPeriodeProps): ReactElement {
     const erCoachFagkoordinatorEllerSupersaksbehandler = useErCoachFagkoordinatorEllerSupersaksbehandler();
     const skalViseForkastknapp =
         erCoachFagkoordinatorEllerSupersaksbehandler &&
@@ -35,11 +41,11 @@ export const VenstremenyUberegnetPeriode = ({
             ] as ApiPeriodetilstand[]
         ).includes(activePeriod.periodetilstand);
     return (
-        <section className={styles.Venstremeny}>
+        <>
             <PeriodeCard.Uberegnet periode={activePeriod} inntektsforhold={inntektsforhold} />
             <HarVurderbareVarsler person={currentPerson} />
             <HarBeslutteroppgaver person={currentPerson} />
             {skalViseForkastknapp && <ForkastFraUberegnetButton activePeriod={activePeriod} />}
-        </section>
+        </>
     );
-};
+}

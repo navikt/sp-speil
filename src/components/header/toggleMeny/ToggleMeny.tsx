@@ -48,6 +48,15 @@ export function ToggleMeny(): ReactElement {
                                 Nytt saksbildeoppsett
                             </Checkbox>
                         )}
+                        {erUtvikling && (
+                            <Checkbox
+                                value="nySidemeny"
+                                onChange={toggle('nySidemeny')}
+                                description="Krever nytt saksbildeoppsett"
+                            >
+                                Ny sidemeny med metadata og vedtak
+                            </Checkbox>
+                        )}
                         {harUtviklerRolle && (
                             <Checkbox value="utviklersnacks" onChange={toggle('utviklersnacks')}>
                                 Utviklersnacks
@@ -67,6 +76,7 @@ const toggleStateToCheckboxValue = (state: ToggleState, harUtviklerRolle: boolea
     if (erUtvikling && state.kanOverstyreAlleMedlemskapsstatuser) array.push('kanOverstyreAlleMedlemskapsstatuser');
     if (erUtvikling && state.nyttVarseldesign) array.push('nyttVarseldesign');
     if (erUtvikling && state.nyttSaksbildeoppsett) array.push('nyttSaksbildeoppsett');
+    if (erUtvikling && state.nySidemeny) array.push('nySidemeny');
     if (harUtviklerRolle && state.utviklersnacks) array.push('utviklersnacks');
     return array;
 };

@@ -7,7 +7,7 @@ import { SaksbildeSide } from '@saksbilde/SaksbildeSide';
 import { useSetActivePeriodIdUtenPerson } from '@state/periode';
 import { useFetchPersonQuery } from '@state/person';
 import { useRisikovurdering } from '@state/risikovurdering';
-import { useNyttSaksbildeoppsett } from '@state/toggles';
+import { useNySidemeny, useNyttSaksbildeoppsett } from '@state/toggles';
 import { enArbeidsgiver } from '@test-data/arbeidsgiver';
 import { enBehandling } from '@test-data/behandling';
 import { enBeregnetPeriode, enGhostPeriode, enUberegnetPeriode } from '@test-data/periode';
@@ -22,6 +22,7 @@ vi.mock('@state/risikovurdering');
 vi.mock('@state/toggles', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@state/toggles')>()),
     useNyttSaksbildeoppsett: vi.fn(),
+    useNySidemeny: vi.fn(),
     useUtviklersnacks: () => false,
 }));
 
@@ -48,6 +49,7 @@ vi.mock('@saksbilde/saksbildeMenu/dropdown/SaksbildeDropdownMenu', () => ({
 }));
 vi.mock('@saksbilde/venstremeny/Venstremeny', () => ({ Venstremeny: () => <div>Venstremeny</div> }));
 vi.mock('@saksbilde/historikk', () => ({ Historikk: () => <div>Høyremeny</div> }));
+vi.mock('@saksbilde/sidemeny/Sidemeny', () => ({ Sidemeny: () => <div>Ny sidemeny</div> }));
 vi.mock('@components/flexjar/Tilbakemeldinger', () => ({ Tilbakemelding: { ForSaksbilde: () => null } }));
 
 vi.stubGlobal(
@@ -635,6 +637,27 @@ describe('SaksbildeSide', () => {
                     ).toBeInTheDocument();
                 },
             );
+        });
+
+        describe('med ny sidemeny', () => {
+            beforeEach(() => (useNySidemeny as Mock).mockReturnValue(true));
+
+            it('viser sidemenyen i stedet for venstremenyen og høyremenyen i tabgruppen Periode', () => {
+                gåTil(periodeUrl);
+                render(<SaksbildeSide />);
+
+                expect(screen.getByText('Ny sidemeny')).toBeInTheDocument();
+                expect(screen.queryByText('Venstremeny')).not.toBeInTheDocument();
+                expect(screen.queryByText('Høyremeny')).not.toBeInTheDocument();
+            });
+
+            it('viser sidemenyen i tabgruppen Sykefraværstilfellet', () => {
+                gåTil(sykefraværstilfelleUrl);
+                render(<SaksbildeSide />);
+
+                expect(screen.getByText('Ny sidemeny')).toBeInTheDocument();
+                expect(screen.queryByText('Høyremeny')).not.toBeInTheDocument();
+            });
         });
     });
 });

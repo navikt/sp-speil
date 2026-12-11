@@ -39,7 +39,27 @@ export const VenstremenyBeregnetPeriode = ({
     activePeriod,
     currentPerson,
     inntektsforhold,
-}: VenstremenyBeregnetPeriodeProps): ReactElement => {
+}: VenstremenyBeregnetPeriodeProps): ReactElement => (
+    <section className={styles.Venstremeny}>
+        <BeregnetPeriodeinnhold
+            activePeriod={activePeriod}
+            currentPerson={currentPerson}
+            inntektsforhold={inntektsforhold}
+            visUtbetaling
+        />
+    </section>
+);
+
+interface BeregnetPeriodeinnholdProps extends VenstremenyBeregnetPeriodeProps {
+    visUtbetaling: boolean;
+}
+
+export function BeregnetPeriodeinnhold({
+    activePeriod,
+    currentPerson,
+    inntektsforhold,
+    visUtbetaling,
+}: BeregnetPeriodeinnholdProps): ReactElement {
     const vilkårsgrunnlag = getVilkårsgrunnlag(currentPerson, activePeriod.vilkarsgrunnlagId);
 
     const { personTotalbeløp, arbeidsgiverTotalbeløp } = useTotalbeløp(activePeriod.tidslinje);
@@ -57,7 +77,7 @@ export const VenstremenyBeregnetPeriode = ({
     );
 
     return (
-        <section className={styles.Venstremeny}>
+        <>
             <PeriodeCard.Beregnet
                 periode={activePeriod}
                 inntektsforhold={inntektsforhold}
@@ -76,19 +96,21 @@ export const VenstremenyBeregnetPeriode = ({
             />
             <HarVurderbareVarsler person={currentPerson} />
             <HarBeslutteroppgaver person={currentPerson} />
-            <Utbetaling
-                period={activePeriod}
-                person={currentPerson}
-                inntektsforholdReferanse={tilReferanse(inntektsforhold)}
-            />
+            {visUtbetaling && (
+                <Utbetaling
+                    period={activePeriod}
+                    person={currentPerson}
+                    inntektsforholdReferanse={tilReferanse(inntektsforhold)}
+                />
+            )}
             {utbetalingsbeskjeder.map(({ grad, tekst }, index) => (
                 <Alert variant={grad} key={index}>
                     <BodyShort>{tekst}</BodyShort>
                 </Alert>
             ))}
-        </section>
+        </>
     );
-};
+}
 
 const getNumberOfDaysWithType = (timeline: ApiDag[], type: ApiUtbetalingsdagtype): number =>
     timeline.filter((it) => it.utbetalingsdagtype === type).length;
