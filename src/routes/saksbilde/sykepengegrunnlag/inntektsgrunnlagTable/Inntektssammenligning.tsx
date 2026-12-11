@@ -17,12 +17,13 @@ import {
 import { finnArbeidsgiverMedOrganisasjonsnummer } from '@state/inntektsforhold/arbeidsgiver';
 import { lagArbeidsgiverReferanse } from '@state/inntektsforhold/inntektsforhold';
 import { useOverstyringerForInntektsforhold } from '@state/overstyringer';
+import { useNySidemeny } from '@state/toggles';
 import { kildeForkortelse } from '@utils/inntektskilde';
 import { somPenger } from '@utils/locale';
 import { cn } from '@utils/tw';
 
 import { EndringsloggButton } from '../inntekt/EndringsloggButton';
-import { TableCell } from './TableCell';
+import { Fyllcelle, TableCell } from './TableCell';
 
 import styles from './Inntektssammenligning.module.css';
 
@@ -113,9 +114,14 @@ export function InntektssammenligningLayout({
     sammenligningsgrunnlag,
     skjønnsfastsatt,
 }: InntektssammenligningLayoutProps): ReactElement {
+    const nySidemeny = useNySidemeny();
     return (
         <Table.Row
-            className={cn(styles.arbeidsgiverRow, erGjeldende && styles.erGjeldende)}
+            className={cn(
+                styles.arbeidsgiverRow,
+                erGjeldende && styles.erGjeldende,
+                erGjeldende && nySidemeny && '*:bg-ax-bg-info-soft!',
+            )}
             shadeOnHover={false}
             onClick={onClick}
         >
@@ -141,6 +147,7 @@ export function InntektssammenligningLayout({
             <TableCell content={omregnetÅrsinntekt} ikon={omregnetÅrsinntektIkon} />
             <TableCell content={sammenligningsgrunnlag} ikon={<Kilde type={ApiInntektskilde.AORDNINGEN}>AO</Kilde>} />
             <TableCell content={skjønnsfastsatt} />
+            <Fyllcelle />
         </Table.Row>
     );
 }
