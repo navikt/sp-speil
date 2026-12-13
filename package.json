@@ -1,12 +1,12 @@
 {
-    "name": "helse-speil-frontend",
+    "name": "sp-speil",
     "version": "2.0.0",
     "private": true,
     "author": "Team Bømlo",
     "description": "Innsyn i saksbehandling av sykepenger",
     "repository": {
         "type": "git",
-        "url": "https://github.com/navikt/helse-speil.git"
+        "url": "https://github.com/navikt/sp-speil.git"
     },
     "type": "module",
     "license": "MIT",

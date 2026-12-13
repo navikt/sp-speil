@@ -1,8 +1,10 @@
 # Speil
 
-[![Actions Status](https://github.com/navikt/helse-speil/workflows/main/badge.svg)](https://github.com/navikt/helse-speil/actions)
+[![Actions Status](https://github.com/navikt/sp-speil/actions/workflows/deploy.yml/badge.svg)](https://github.com/navikt/sp-speil/actions)
 
 Saksbehandlerverktøy for sykepenger.
+
+Imagene heter `sp-speil-dev` og `sp-speil-prod` etter repoet, men Nais-applikasjonen heter av historiske grunner `speil` og ikke `sp-speil`.
 
 ## Hva appen gjør
 

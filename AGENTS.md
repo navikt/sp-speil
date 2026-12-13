@@ -1,4 +1,4 @@
-# AGENTS.md — helse-speil
+# AGENTS.md — sp-speil
 
 Saksbehandlerverktøy for sykepenger
 

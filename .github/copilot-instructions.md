@@ -1,4 +1,4 @@
-# Copilot Instructions — helse-speil
+# Copilot Instructions — sp-speil
 
 Speil is a sickness benefit case processing tool ("saksbehandlerverktøy for sykepenger") for NAV, the Norwegian Labour and Welfare Administration. The UI is in Norwegian.
 

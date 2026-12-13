@@ -20,7 +20,7 @@ updates:
     cooldown:
       default-days: 7
       exclude:
-        - 'navikt/sykepenger-github-workflows*'
+        - 'navikt/sp-github-workflows*'
 
   - package-ecosystem: 'npm'
     directory: '/'
