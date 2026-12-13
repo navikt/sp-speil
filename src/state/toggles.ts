@@ -66,7 +66,7 @@ export const useKanBeslutteEgneOppgaver = (): boolean => useAtomValue(toggleStat
 export const useKanOverstyreAlleMedlemskapsstatuser = (): boolean =>
     useAtomValue(toggleState).kanOverstyreAlleMedlemskapsstatuser && erUtvikling;
 
-// Bare i dev til skissene for § 8-9 er klare og sp-avslagsdager er i drift i prod (navikt/sas-issues#98)
+// Bare i dev til skissene for § 8-9 er klare og sp-avslagsdager er i drift i prod (navikt/sp-sas-issues#98)
 export const useKanVurdereOppholdskrav = (): boolean => useAtomValue(toggleState).kanVurdereOppholdskrav && erUtvikling;
 
 export function useNyttVarseldesign(): boolean {

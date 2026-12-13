@@ -62,7 +62,7 @@ jobs:
         run: |
           set -euo pipefail
           rm -f .github/.nav-pilot-state.json
-          nav-pilot install --repo --all --source navikt/helse-sas-meta
+          nav-pilot install --repo --all --source navikt/sp-sas-meta
 
       - name: Vis hva som ble installert
         run: find .github -type f | sort

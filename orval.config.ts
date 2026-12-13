@@ -143,7 +143,7 @@ export default defineConfig({
     spleis: {
         input: {
             // spleis-api kan ikke kjøres lokalt, så vi leser OpenAPI-snapshoten som testene i spleis holder oppdatert
-            target: 'https://raw.githubusercontent.com/navikt/helse-spleis/main/sykepenger-api/src/test/resources/openapi/spleis-api.json',
+            target: 'https://raw.githubusercontent.com/navikt/sp-spleis/main/api/src/test/resources/openapi/spleis-api.json',
             override: {
                 transformer: spleisOpenAPITransformer,
             },

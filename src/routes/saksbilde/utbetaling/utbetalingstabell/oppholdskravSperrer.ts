@@ -6,7 +6,7 @@ import { NORSK_DATOFORMAT } from '@utils/date';
 
 /**
  * En dag har bare én avslagsårsak. Dager som saksbehandler har avslått av en annen grunn, kan ikke avslås etter
- * oppholdskravet før det avslaget er fjernet. Spleis avviser løsningen i så fall (navikt/sas-issues#95).
+ * oppholdskravet før det avslaget er fjernet. Spleis avviser løsningen i så fall (navikt/sp-sas-issues#95).
  * Maskinelle avvisninger (maksdato o.l.) kan stå sammen med oppholdskravet.
  */
 export function dagerAvslåttForSenMeldingTilNav(dager: Utbetalingstabelldag[]): Utbetalingstabelldag[] {

@@ -25,7 +25,7 @@ saksbehandleren (OBO) og sender kallet videre til riktig backend.
   modiacontextholder.
 - **Sender** tilbakemeldinger fra saksbehandlere til Flexjar (Team Flex).
 - **Henter** nyheter, driftsmeldinger, maler og andre tekster fra Sanity. Innholdet redigeres i
-  [helse-spalten](https://github.com/navikt/helse-spalten).
+  [sp-spalten](https://github.com/navikt/sp-spalten).
 
 ## Kodeformatering
 
@@ -153,7 +153,7 @@ pnpm run generate-rest:sporhund
 pnpm run generate-sanity
 ```
 
-Speil genererer typer fra sanity schema definisjonene i [helse-spalten](https://github.com/navikt/helse-spalten) og GROQ-spørringene i
+Speil genererer typer fra sanity schema definisjonene i [sp-spalten](https://github.com/navikt/sp-spalten) og GROQ-spørringene i
 `src/app/api/sanity/`. Skriptet forventer at spalten lever i samme directory som speil. Ligger repoet et annet sted, sett `SPALTEN_DIR` når du kjører skriptet.
 
 Skriptet kjører `sanity schema extract --enforce-required-fields` med spaltens Sanity CLI og legger et
