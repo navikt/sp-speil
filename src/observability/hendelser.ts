@@ -32,6 +32,7 @@ export type Personutfall =
 
 export type Oppgavekilde = 'oppgaveliste' | 'saksbildemeny';
 
+// Saksbehandlerne leser om hendelsene på personvernsiden. Oppdater src/routes/personvern/Personvern.tsx når du legger til hendelser.
 type SpeilHendelse =
     | { name: 'person åpnet'; properties: { kilde: Personkilde } }
     | { name: 'person forlatt'; properties: { utfall: Personutfall } }

@@ -1,12 +1,15 @@
 'use client';
 
 import { useTheme } from 'next-themes';
+import NextLink from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ReactElement, useState } from 'react';
 
-import { LeaveIcon } from '@navikt/aksel-icons';
+import { LeaveIcon, ShieldLockIcon } from '@navikt/aksel-icons';
 import { ActionMenu, BodyShort, HStack, Tag, Theme, VStack } from '@navikt/ds-react';
 import { InternalHeaderUserButton } from '@navikt/ds-react/InternalHeader';
 
+import { erUtvikling } from '@/env';
 import { DarkModeToggle } from '@components/DarkModeToggle';
 import { TastaturDialog } from '@components/TastaturDialog';
 import { useAnonymizationContext } from '@components/anonymization/context';
@@ -21,6 +24,7 @@ export const UserMenu = (): ReactElement => {
     const mounted = useMounted();
     const { isAnonymized, toggle: toggleAnonymity } = useAnonymizationContext();
     const [visTastatursnarveier, setVisTastatursnarveier] = useState(false);
+    const pathname = usePathname();
 
     const { data } = useGetBruker();
     const harRoller = (data?.brukerroller?.length ?? 0) > 0;
@@ -70,6 +74,19 @@ export const UserMenu = (): ReactElement => {
                             <ActionMenu.Divider />
                             <DarkModeToggle />
                             <ActionMenu.Divider />
+                            {/* Bare lokalt og i dev til teksten er avklart (navikt/sp-sas-issues#719) */}
+                            {erUtvikling && (
+                                <>
+                                    <ActionMenu.Item
+                                        as={NextLink}
+                                        href={`/personvern?fra=${encodeURIComponent(pathname)}`}
+                                        icon={<ShieldLockIcon aria-hidden />}
+                                    >
+                                        Personvern
+                                    </ActionMenu.Item>
+                                    <ActionMenu.Divider />
+                                </>
+                            )}
                             <ActionMenu.Item as="a" href="/oauth2/logout" icon={<LeaveIcon aria-hidden />}>
                                 Logg ut
                             </ActionMenu.Item>
