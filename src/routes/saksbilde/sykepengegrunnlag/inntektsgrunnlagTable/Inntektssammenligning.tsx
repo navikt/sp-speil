@@ -55,6 +55,7 @@ export const Inntektssammenligning = ({
         finnArbeidsgiverMedOrganisasjonsnummer(person, organisasjonsnummer),
     );
     const { inntektsendringer, arbeidsforholdendringer } = useEndringerForPeriode(endringer, person);
+    const nySidemeny = useNySidemeny();
 
     return (
         <InntektssammenligningLayout
@@ -65,7 +66,7 @@ export const Inntektssammenligning = ({
                 <Inntektsforholdnavn
                     inntektsforholdReferanse={lagArbeidsgiverReferanse(organisasjonsnummer, arbeidsgivernavn)}
                     visOrganisasjonsnummerITooltip={true}
-                    maxWidth="130px"
+                    maxWidth={nySidemeny ? undefined : '130px'}
                 />
             }
             omregnetÅrsinntekt={
@@ -119,7 +120,7 @@ export function InntektssammenligningLayout({
         <Table.Row
             className={cn(
                 styles.arbeidsgiverRow,
-                erGjeldende && styles.erGjeldende,
+                erGjeldende && !nySidemeny && styles.erGjeldende,
                 erGjeldende && nySidemeny && '*:bg-ax-bg-info-soft!',
             )}
             shadeOnHover={false}
@@ -129,8 +130,12 @@ export function InntektssammenligningLayout({
                 <HStack
                     gap="space-12"
                     align="center"
-                    maxWidth="228px"
-                    className={cn(arbeidsforholdErDeaktivert && styles.arbeidsgivernavnDeaktivert)}
+                    maxWidth={nySidemeny ? undefined : '228px'}
+                    wrap={nySidemeny ? false : undefined}
+                    className={cn(
+                        arbeidsforholdErDeaktivert && styles.arbeidsgivernavnDeaktivert,
+                        nySidemeny && '*:last:min-w-0',
+                    )}
                 >
                     {arbeidsforholdErDeaktivert ? (
                         <Tooltip content="Arbeidsforhold er deaktivert">

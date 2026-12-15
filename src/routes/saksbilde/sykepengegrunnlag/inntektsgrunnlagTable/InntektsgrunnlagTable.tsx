@@ -34,7 +34,7 @@ export const InntektsgrunnlagTable = ({
     const nySidemeny = useNySidemeny();
     return (
         // Med ny sidemeny går tabellen helt bort til inntektspanelet og dekker kanten, så valgt rad flyter over i panelet
-        <Table className={cn(styles.Table, nySidemeny && 'relative w-[calc(100%+3px)]!')}>
+        <Table className={cn(styles.Table, nySidemeny && 'relative w-[calc(100%+3px)]! [--fixed-column-width:31%]')}>
             <InntektsgrunnlagTableHeader />
             <Table.Body className={styles.InntektsgrunnlagTableBody}>
                 {inntekter.map((inntekt, index) => (
@@ -74,7 +74,7 @@ export function InntektsgrunnlagTableHeader(): ReactElement {
             <Table.Row>
                 <HeaderCellBold />
                 <HeaderCellBold text="Inntektsgrunnlag" />
-                <HeaderCellBold text="Sammenligningsgr." />
+                <HeaderCellBold text="Sammenligningsgrunnlag" />
                 <HeaderCellBold text="Skjønnsfastsatt" />
                 <Fyllcelle />
             </Table.Row>
@@ -98,7 +98,12 @@ const HeaderCellBold = ({ text = undefined }: HeaderCellBoldProps) =>
         <Table.HeaderCell />
     ) : (
         <Table.HeaderCell>
-            <BodyShort weight="semibold">{text}</BodyShort>
+            {/* Ved smal visning (ny sidemeny) kan kolonnen krympe til tallene, og teksten trunkeres */}
+            <div className="grid grid-cols-[minmax(0,max-content)] @min-[76rem]:block">
+                <BodyShort weight="semibold" truncate title={text}>
+                    {text}
+                </BodyShort>
+            </div>
         </Table.HeaderCell>
     );
 

@@ -56,7 +56,7 @@ export const SykepengegrunnlagFraSpleis = ({
     if (nySidemeny) {
         // Venstre side tar 64 % og inntektspanelet resten, helt ut til sidemenyen og helt ned
         return (
-            <HStack wrap={false} className="min-h-full" {...rest}>
+            <HStack wrap={false} className="@container min-h-full" {...rest}>
                 <Box className="basis-[64%]">{sykepengegrunnlagPanel}</Box>
                 {inntektspanel}
             </HStack>
