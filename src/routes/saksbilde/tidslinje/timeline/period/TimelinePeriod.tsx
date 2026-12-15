@@ -92,9 +92,16 @@ export const TimelinePeriod: ComponentWithType<TimelinePeriodProps> = (): ReactE
                 onMouseOut={onMouseOut}
                 onClick={() => onSelectPeriod?.()}
             >
-                {periodPins && <Pins pins={periodPins} />}
                 {showIcon && <span className={cn('aksel-timeline__period--inner')}>{icon}</span>}
             </button>
+            {periodPins && (
+                <div
+                    className="pointer-events-none absolute top-0 h-[24px] border border-transparent"
+                    style={{ left: placement, width }}
+                >
+                    <Pins pins={periodPins} />
+                </div>
+            )}
             <Popover strategy="fixed" anchorEl={anchorEl} open={open} onClose={onClose}>
                 {/* Aksel Popover rendrer barna også når den er lukket, så innholdet monteres bare ved åpning */}
                 {open && <PopoverContent>{children}</PopoverContent>}
