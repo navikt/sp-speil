@@ -11,9 +11,10 @@ import {
 
 interface HarVurderbareVarslerProps {
     person: ApiSaksbildePerson;
+    somExpansionCard?: boolean;
 }
 
-export const HarVurderbareVarsler = ({ person }: HarVurderbareVarslerProps): ReactElement | null => {
+export const HarVurderbareVarsler = ({ person, somExpansionCard }: HarVurderbareVarslerProps): ReactElement | null => {
     const harPeriodeTilGodkjenning = finnPeriodeTilGodkjenning(person);
 
     if (!harPeriodeTilGodkjenning) return null;
@@ -39,6 +40,7 @@ export const HarVurderbareVarsler = ({ person }: HarVurderbareVarslerProps): Rea
         <Periodeinformasjon
             tittel="Perioder med varsler som må vurderes"
             periodeinformasjon={inntektsforholdMedVurderbareVarsler}
+            somExpansionCard={somExpansionCard}
         />
     );
 };

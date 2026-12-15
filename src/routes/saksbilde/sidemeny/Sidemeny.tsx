@@ -6,6 +6,7 @@ import { ErrorBoundary } from '@components/ErrorBoundary';
 import { OpenedDokument } from '@components/OpenedDokument';
 import { ApiBeregnetPeriode, ApiSaksbildePerson } from '@io/rest/generated/spesialist.schemas';
 import { HistorikkFane } from '@saksbilde/historikk/Historikk';
+import { HarVurderbareVarsler } from '@saksbilde/venstremeny/HarVurderbareVarsler';
 import { PeriodeCard } from '@saksbilde/venstremeny/PeriodeCard';
 import { UtbetalingCard } from '@saksbilde/venstremeny/UtbetalingCard';
 import { BeregnetPeriodeinnhold } from '@saksbilde/venstremeny/VenstremenyBeregnetPeriode';
@@ -25,6 +26,13 @@ export function Sidemeny(): ReactElement {
         <HStack wrap={false} className="[grid-area:høyremeny]">
             {person && <OpenedDokument person={person} />}
             <VStack as="aside" aria-label="Sidemeny" className="w-[315px] shrink-0 border-l border-ax-neutral-500">
+                {person && (
+                    <ErrorBoundary fallback={<Feilmelding tekst="Kan ikke vise perioder med varsler." />}>
+                        <Box padding="space-16" className="empty:hidden">
+                            <HarVurderbareVarsler person={person} somExpansionCard />
+                        </Box>
+                    </ErrorBoundary>
+                )}
                 <Tabs defaultValue="metadata" size="small" fill>
                     <Tabs.List>
                         <Tabs.Tab value="metadata" label="Metadata" />
@@ -86,6 +94,7 @@ function Metadata(): ReactElement | null {
                     inntektsforhold={inntektsforhold}
                     visUtbetaling={false}
                     visPeriodeinfo={visPeriodeinfo}
+                    visVurderbareVarsler={false}
                 />
             </Metadataramme>
         );
@@ -100,6 +109,7 @@ function Metadata(): ReactElement | null {
                     inntektsforhold={inntektsforhold}
                     currentPerson={person}
                     visPeriodeinfo={visPeriodeinfo}
+                    visVurderbareVarsler={false}
                 />
             </Metadataramme>
         );

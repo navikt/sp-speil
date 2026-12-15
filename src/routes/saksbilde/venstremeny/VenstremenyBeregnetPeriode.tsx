@@ -54,6 +54,8 @@ interface BeregnetPeriodeinnholdProps extends VenstremenyBeregnetPeriodeProps {
     visUtbetaling: boolean;
     // Tagger, sykmeldingsperiode og beløp for perioden hører til vedtaksperioden
     visPeriodeinfo?: boolean;
+    // Ny sidemeny viser varslene over fanene
+    visVurderbareVarsler?: boolean;
 }
 
 export function BeregnetPeriodeinnhold({
@@ -62,6 +64,7 @@ export function BeregnetPeriodeinnhold({
     inntektsforhold,
     visUtbetaling,
     visPeriodeinfo = true,
+    visVurderbareVarsler = true,
 }: BeregnetPeriodeinnholdProps): ReactElement {
     const vilkårsgrunnlag = getVilkårsgrunnlag(currentPerson, activePeriod.vilkarsgrunnlagId);
 
@@ -99,7 +102,7 @@ export function BeregnetPeriodeinnhold({
                 inntektsforhold={inntektsforhold}
                 visPeriodeinfo={visPeriodeinfo}
             />
-            <HarVurderbareVarsler person={currentPerson} />
+            {visVurderbareVarsler && <HarVurderbareVarsler person={currentPerson} />}
             <HarBeslutteroppgaver person={currentPerson} />
             {visUtbetaling && (
                 <Utbetaling
