@@ -135,15 +135,24 @@ export function useLagreTabFraAnker() {
 type SettTabValg = { erstatt?: boolean };
 
 export const useSetSaksbildeTab = () => {
-    const { personPseudoId } = useParams<{ personPseudoId?: string }>();
     const erPåSaksbildeside = useErPåSaksbildeside();
-    const setLagret = useSetAtom(saksbildeTabAtom);
+    const lagreTab = useLagreSaksbildeTab();
 
     return (tab: SaksbildeTab, { erstatt = false }: SettTabValg = {}) => {
-        setLagret((lagret) => medLagretTab(lagret, personPseudoId, tab));
+        lagreTab(tab);
         if (erPåSaksbildeside) settAnker(tabTilAnker(tab), erstatt);
     };
 };
+
+/**
+ * Husker fanen uten å sette ankeret, for når fanen følger med i URL-en man navigerer til.
+ */
+export function useLagreSaksbildeTab() {
+    const { personPseudoId } = useParams<{ personPseudoId?: string }>();
+    const setLagret = useSetAtom(saksbildeTabAtom);
+
+    return (tab: SaksbildeTab) => setLagret((lagret) => medLagretTab(lagret, personPseudoId, tab));
+}
 
 export const useNullstillSaksbildeTab = () => {
     const setLagret = useSetAtom(saksbildeTabAtom);

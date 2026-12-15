@@ -5,6 +5,7 @@ import { ApiPeriodetilstand } from '@io/rest/generated/spesialist.schemas';
 import { useActivePeriod, useSetActivePeriodIdUtenPerson } from '@state/periode';
 import { useFetchPersonQuery } from '@state/person';
 import { useNavigerTilTabgruppe, useNavigerTilValgtPeriode } from '@state/routing';
+import { useSaksbildeTab } from '@state/tab';
 import { useNyttSaksbildeoppsett } from '@state/toggles';
 import { enArbeidsgiver } from '@test-data/arbeidsgiver';
 import { enBehandling } from '@test-data/behandling';
@@ -150,6 +151,27 @@ describe('useNavigerTilTabgruppe fra tabgruppen Sykefraværstilfellet', () => {
         );
         expect(result.current.aktivPeriode?.id).toBe(valgtPeriode.id);
     });
+
+    it('åpner taben saksbehandleren valgte, selv om en annen tab er husket i tabgruppen', () => {
+        sessionStorage.setItem(
+            'saksbildeTabPerPerson',
+            JSON.stringify({
+                personPseudoId: 'person-a',
+                tab: 'sykepengegrunnlag',
+                tabPerTabgruppe: { periode: 'vurderingsmomenter', sykefraværstilfelle: 'sykepengegrunnlag' },
+            }),
+        );
+        const { result, rerender } = renderHook(() => ({
+            navigerTilTabgruppe: useNavigerTilTabgruppe(),
+            tab: useSaksbildeTab()[0],
+        }));
+
+        // Nettleseren står fortsatt på den gamle stien mens Next bytter rute
+        act(() => result.current.navigerTilTabgruppe(valgtPeriode, 'dagoversikt'));
+        rerender();
+
+        expect(result.current.tab).toBe('dagoversikt');
+    });
 });
 
 describe('useNavigerTilTabgruppe fra tabgruppen Periode', () => {
@@ -175,6 +197,31 @@ describe('useNavigerTilTabgruppe fra tabgruppen Periode', () => {
         act(() => result.current(uberegnetPeriode, 'sykepengegrunnlag'));
 
         expect(mockRouter.asPath).toBe('/person/person-a/sykefravaerstilfelle/2020-03-01#sykepengegrunnlag');
+    });
+
+    it('åpner taben saksbehandleren valgte, selv om en annen tab er husket i tabgruppen', () => {
+        sessionStorage.setItem(
+            'saksbildeTabPerPerson',
+            JSON.stringify({
+                personPseudoId: 'person-a',
+                tab: 'dagoversikt',
+                tabPerTabgruppe: { periode: 'dagoversikt', sykefraværstilfelle: 'inngangsvilkår' },
+            }),
+        );
+        const { result, rerender } = renderHook(() => ({
+            navigerTilTabgruppe: useNavigerTilTabgruppe(),
+            tab: useSaksbildeTab()[0],
+        }));
+
+        // Nettleseren står fortsatt på den gamle stien mens Next bytter rute
+        act(() => result.current.navigerTilTabgruppe(uberegnetPeriode, 'sykepengegrunnlag'));
+        rerender();
+
+        expect(result.current.tab).toBe('sykepengegrunnlag');
+
+        act(() => gåTil('/person/person-a/sykefravaerstilfelle/2020-03-01'));
+        rerender();
+        expect(result.current.tab).toBe('sykepengegrunnlag');
     });
 });
 

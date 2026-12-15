@@ -6,6 +6,7 @@ import {
     SaksbildeTab,
     tabgruppeForTab,
     tabTilAnker,
+    useLagreSaksbildeTab,
     useSaksbildeTab,
     useTabgruppe,
     useSetSaksbildeTab,
@@ -57,10 +58,12 @@ export function useNavigerTilTabgruppe() {
     const router = useRouter();
     const { personPseudoId } = useParams<{ personPseudoId?: string }>();
     const setActivePeriodId = useSetActivePeriodIdUtenPerson();
+    const lagreTab = useLagreSaksbildeTab();
 
     return (periode: ActivePeriod, tab: SaksbildeTab) => {
         if (!personPseudoId) return;
         setActivePeriodId(periode.id);
+        lagreTab(tab);
         const url =
             tabgruppeForTab(tab) === 'sykefraværstilfelle'
                 ? lagSykefraværstilfelleUrl(personPseudoId, periode.skjaeringstidspunkt, tabTilAnker(tab))
