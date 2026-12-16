@@ -1,9 +1,11 @@
+import { useParams } from 'next/navigation';
 import { ReactElement } from 'react';
 
-import { BodyShort, HStack, Skeleton, VStack } from '@navikt/ds-react';
+import { Bleed, BodyShort, Box, HStack, Skeleton, VStack } from '@navikt/ds-react';
 
 import { ErrorBoundary } from '@components/ErrorBoundary';
 import { TidslinjeContent } from '@saksbilde/tidslinje/TidslinjeContent';
+import { useLagredeTidslinjerader } from '@saksbilde/tidslinje/lagredeTidslinjerader';
 import { finnAlleInntektsforhold } from '@state/inntektsforhold/inntektsforhold';
 import { useActivePeriod } from '@state/periode';
 import { useFetchPersonQuery } from '@state/person';
@@ -47,22 +49,38 @@ function TidslinjeContainer(): ReactElement | null {
 }
 
 function TimelineSkeleton(): ReactElement {
+    const { personPseudoId } = useParams<{ personPseudoId: string }>();
+    const rader = Array.from({ length: useLagredeTidslinjerader(personPseudoId) ?? 1 }, (_, index) => index);
+
     return (
         <VStack
-            gap="space-12"
-            className="w-full border-b border-b-ax-border-neutral-subtle p-6 pt-14 [grid-area:timeline]"
+            gap="space-16"
+            paddingInline="space-24"
+            paddingBlock="space-32 space-16"
+            className="border-b border-b-ax-border-neutral-subtle [grid-area:timeline]"
         >
             <HStack gap="space-16" wrap={false}>
-                <Skeleton width={260} height={40} />
-                <Skeleton height={40} className="grow" />
+                <Bleed marginInline="space-8 space-0" asChild>
+                    <VStack width="15.875rem" minWidth="15.875rem">
+                        <Box height="1.5rem" />
+                        <VStack gap="space-24" paddingBlock="space-12">
+                            {rader.map((rad) => (
+                                <Skeleton key={rad} variant="rounded" width="12.5rem" height="1.5rem" />
+                            ))}
+                        </VStack>
+                    </VStack>
+                </Bleed>
+                <VStack flexGrow="1" overflowX="scroll" paddingBlock="space-0 space-16">
+                    <Box height="1.5rem" />
+                    <VStack gap="space-24" paddingBlock="space-12">
+                        {rader.map((rad) => (
+                            <Skeleton key={rad} data-tidslinje-skjelettrad variant="rounded" height="1.5rem" />
+                        ))}
+                    </VStack>
+                </VStack>
             </HStack>
-            <HStack gap="space-16" wrap={false}>
-                <Skeleton width={260} height={40} />
-                <Skeleton height={40} className="grow" />
-            </HStack>
-            <HStack justify="space-between">
-                <Skeleton width={260} height={40} />
-                <Skeleton width={250} height={40} />
+            <HStack justify="end">
+                <Skeleton variant="rounded" width="15.5rem" height="2rem" />
             </HStack>
         </VStack>
     );

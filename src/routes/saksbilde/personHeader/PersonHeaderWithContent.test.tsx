@@ -4,6 +4,7 @@ import {
     useGetAktivOppgaveForPerson,
     useGetArbeidsforholdForPerson,
     useGetBehandlendeEnhetForPerson,
+    useGetInfotrygdperioderForPerson,
     useGetKrrRegistrertStatusForPerson,
     useGetOverstyringerForPerson,
     useGetPaVentForPerson,
@@ -18,11 +19,13 @@ import {
     ApiPersonAdressebeskyttelse,
     ApiPersonKjønn,
 } from '@io/rest/generated/spesialist.schemas';
+import { useGetTilkomneInntektskilderForPerson } from '@io/rest/generated/tilkomne-inntekter/tilkomne-inntekter';
 import { render, screen } from '@test-utils';
 
 import { PersonHeaderWithContent } from './PersonHeaderWithContent';
 
 vi.mock('@io/rest/generated/personer/personer');
+vi.mock('@io/rest/generated/tilkomne-inntekter/tilkomne-inntekter');
 
 const enApiPerson: ApiPerson = {
     identitetsnummer: '12345678910',
@@ -84,4 +87,6 @@ function mockPersonHeaderKall() {
     (useGetPaVentForPerson as Mock).mockReturnValue({ data: undefined, isLoading: false, error: null });
     (useGetArbeidsforholdForPerson as Mock).mockReturnValue({ data: undefined, isLoading: false, error: null });
     (useGetOverstyringerForPerson as Mock).mockReturnValue({ data: undefined, isLoading: false, error: null });
+    (useGetInfotrygdperioderForPerson as Mock).mockReturnValue({ data: undefined, isLoading: false, error: null });
+    (useGetTilkomneInntektskilderForPerson as Mock).mockReturnValue({ data: undefined, isLoading: false, error: null });
 }

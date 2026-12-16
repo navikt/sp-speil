@@ -421,6 +421,29 @@ describe('Tidslinje', () => {
             expect(container.querySelectorAll('[data-sykefravaerstilfelle-ramme]')).toHaveLength(0);
         });
     });
+
+    describe('mens personen lastes', () => {
+        beforeEach(() => {
+            (useNyttSaksbildeoppsett as Mock).mockReturnValue(true);
+            sessionStorage.clear();
+            gåTil(`/person/${personPseudoId}`);
+        });
+
+        it('viser én rad i skjelettet første gang personen åpnes', () => {
+            const { container } = renderTidslinjeSomLaster();
+
+            expect(container.querySelectorAll('[data-tidslinje-skjelettrad]')).toHaveLength(1);
+        });
+
+        it('viser like mange rader i skjelettet som tidslinja hadde sist personen ble vist', () => {
+            renderTidslinje().unmount();
+
+            const { container } = renderTidslinjeSomLaster();
+
+            // A, B, C og Infotrygd
+            expect(container.querySelectorAll('[data-tidslinje-skjelettrad]')).toHaveLength(4);
+        });
+    });
 });
 
 function periodeUrl(periode: ApiBeregnetPeriode) {
@@ -440,6 +463,11 @@ function renderTidslinje(medPerson: ApiSaksbildePerson = person, valgtPeriodeId?
             <Tidslinje />
         </>,
     );
+}
+
+function renderTidslinjeSomLaster() {
+    (useFetchPersonQuery as Mock).mockReturnValue({ loading: true, data: undefined });
+    return render(<Tidslinje />);
 }
 
 function VelgPeriode({ id }: { id: string }) {

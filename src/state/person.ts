@@ -11,6 +11,7 @@ import {
     getGetTotrinnsvurderingForPersonQueryKey,
     useGetAktivOppgaveForPerson,
     useGetArbeidsforholdForPerson,
+    useGetInfotrygdperioderForPerson,
     useGetOverstyringerForPerson,
     useGetPaVentForPerson,
     useGetSaksbildeForPerson,
@@ -23,6 +24,7 @@ import {
     ApiPeriode,
     ApiSaksbildePerson,
 } from '@io/rest/generated/spesialist.schemas';
+import { useGetTilkomneInntektskilderForPerson } from '@io/rest/generated/tilkomne-inntekter/tilkomne-inntekter';
 import { QueryClient, QueryKey, hashKey, useQueryClient } from '@tanstack/react-query';
 
 const usePersonPseudoId = (): string | undefined => useParams<{ personPseudoId?: string }>().personPseudoId;
@@ -52,6 +54,14 @@ export const useFetchPersonQuery = () => {
     const overstyringerQuery = useGetOverstyringerForPerson(personPseudoId!, {
         query: { enabled: !!personPseudoId },
     });
+    // Tidslinja viser rader for Infotrygd-perioder og tilkomne inntekter, og ville vokst om de kom etter resten.
+    // Feiler de, vises saksbildet uten radene.
+    const infotrygdperioderQuery = useGetInfotrygdperioderForPerson(personPseudoId!, {
+        query: { enabled: !!personPseudoId },
+    });
+    const tilkomneInntekterQuery = useGetTilkomneInntektskilderForPerson(personPseudoId!, {
+        query: { enabled: !!personPseudoId },
+    });
     const loading =
         query.isLoading ||
         aktivOppgaveQuery.isLoading ||
@@ -59,7 +69,9 @@ export const useFetchPersonQuery = () => {
         tildelingQuery.isLoading ||
         påVentQuery.isLoading ||
         arbeidsforholdQuery.isLoading ||
-        overstyringerQuery.isLoading;
+        overstyringerQuery.isLoading ||
+        infotrygdperioderQuery.isLoading ||
+        tilkomneInntekterQuery.isLoading;
 
     return {
         data: loading ? undefined : query.data,

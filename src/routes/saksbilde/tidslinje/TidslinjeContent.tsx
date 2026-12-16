@@ -1,10 +1,9 @@
 import dayjs from 'dayjs';
 import { useAtom } from 'jotai';
 import { useParams } from 'next/navigation';
-import { ReactElement } from 'react';
+import { ReactElement, useRef } from 'react';
 
 import { ArchiveIcon } from '@navikt/aksel-icons';
-import { Skeleton } from '@navikt/ds-react';
 
 import { useHarUtviklerRolle } from '@hooks/brukerrolleHooks';
 import { useGetInfotrygdperioderForPerson } from '@io/rest/generated/personer/personer';
@@ -21,6 +20,7 @@ import {
     TaskIcon,
     WaitingIcon,
 } from '@saksbilde/tidslinje/icons';
+import { useLagreTidslinjerader } from '@saksbilde/tidslinje/lagredeTidslinjerader';
 import { Timeline } from '@saksbilde/tidslinje/timeline/Timeline';
 import { TimelinePeriod, TimelineVariant } from '@saksbilde/tidslinje/timeline/period/TimelinePeriod';
 import { MaksdatoPin } from '@saksbilde/tidslinje/timeline/pin/pins/MaksdatoPin';
@@ -51,8 +51,7 @@ export function TidslinjeContent({
 }: TidslinjeProps): ReactElement {
     const { personPseudoId } = useParams<{ personPseudoId: string }>();
     const navigerTilValgtPeriode = useNavigerTilValgtPeriode();
-    const { data: infotrygdperioder, isLoading: infotrygdperioderLoading } =
-        useGetInfotrygdperioderForPerson(personPseudoId);
+    const { data: infotrygdperioder } = useGetInfotrygdperioderForPerson(personPseudoId);
     const { data: tilkomneInntekter } = useHentTilkommenInntektQuery(personPseudoId);
     const activeTilkommenInntektId = useTilkommenInntektIdFraUrl();
     const navigerTilTilkommenInntekt = useNavigerTilTilkommenInntekt();
@@ -64,8 +63,12 @@ export function TidslinjeContent({
 
     const maksdato = useMaksdato(inntektsforhold);
 
+    const harInfotrygdperioder = !!infotrygdperioder && infotrygdperioder.length > 0;
+    const tidslinje = useRef<HTMLDivElement>(null);
+    useLagreTidslinjerader(personPseudoId, tidslinje);
+
     return (
-        <div className="relative [grid-area:timeline]">
+        <div ref={tidslinje} className="relative [grid-area:timeline]">
             <Timeline zoomLevel={zoomLevel} onZoomLevelChange={setZoomLevel}>
                 <MaksdatoPin maksdato={maksdato} />
                 {arbeidsgiverRader.map((rad) => (
@@ -135,33 +138,23 @@ export function TidslinjeContent({
                         ))}
                     </TimelineRow>
                 ))}
-                {infotrygdperioderLoading ? (
+                {harInfotrygdperioder && (
                     <TimelineRow
                         label="Infotrygd"
                         icon={<ArchiveIcon aria-hidden className="text-ax-text-neutral" fontSize="1.5rem" />}
                     >
-                        <Skeleton height={40} className="grow" />
+                        {infotrygdperioder.map((periode) => (
+                            <TimelinePeriod
+                                key={periode.fom + periode.tom}
+                                startDate={dayjs(periode.fom)}
+                                endDate={dayjs(periode.tom)}
+                                icon={<CheckIcon aria-hidden />}
+                                variant="infotrygd"
+                            >
+                                <InfotrygdPopover fom={periode.fom} tom={periode.tom} />
+                            </TimelinePeriod>
+                        ))}
                     </TimelineRow>
-                ) : (
-                    infotrygdperioder &&
-                    infotrygdperioder.length > 0 && (
-                        <TimelineRow
-                            label="Infotrygd"
-                            icon={<ArchiveIcon aria-hidden className="text-ax-text-neutral" fontSize="1.5rem" />}
-                        >
-                            {infotrygdperioder.map((periode) => (
-                                <TimelinePeriod
-                                    key={periode.fom + periode.tom}
-                                    startDate={dayjs(periode.fom)}
-                                    endDate={dayjs(periode.tom)}
-                                    icon={<CheckIcon aria-hidden />}
-                                    variant="infotrygd"
-                                >
-                                    <InfotrygdPopover fom={periode.fom} tom={periode.tom} />
-                                </TimelinePeriod>
-                            ))}
-                        </TimelineRow>
-                    )
                 )}
                 <TimelineZoom />
             </Timeline>
