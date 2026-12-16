@@ -48,6 +48,15 @@ export function ToggleMeny(): ReactElement {
                                 Nytt saksbildeoppsett
                             </Checkbox>
                         )}
+                        {erUtvikling && (
+                            <Checkbox
+                                value="begrepsforklaringer"
+                                onChange={toggle('begrepsforklaringer')}
+                                description="Forklaring på Syk (AGP) og Syk (Nav) og nye plasterikoner i dagoversikten"
+                            >
+                                Begrepsforklaringer (Lookup)
+                            </Checkbox>
+                        )}
                         {harUtviklerRolle && (
                             <Checkbox value="utviklersnacks" onChange={toggle('utviklersnacks')}>
                                 Utviklersnacks
@@ -67,6 +76,7 @@ const toggleStateToCheckboxValue = (state: ToggleState, harUtviklerRolle: boolea
     if (erUtvikling && state.kanOverstyreAlleMedlemskapsstatuser) array.push('kanOverstyreAlleMedlemskapsstatuser');
     if (erUtvikling && state.nyttVarseldesign) array.push('nyttVarseldesign');
     if (erUtvikling && state.nyttSaksbildeoppsett) array.push('nyttSaksbildeoppsett');
+    if (erUtvikling && state.begrepsforklaringer) array.push('begrepsforklaringer');
     if (harUtviklerRolle && state.utviklersnacks) array.push('utviklersnacks');
     return array;
 };

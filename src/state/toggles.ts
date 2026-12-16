@@ -12,6 +12,7 @@ export type ToggleState = {
     kanOverstyreAlleMedlemskapsstatuser: boolean;
     nyttVarseldesign: boolean;
     nyttSaksbildeoppsett: boolean;
+    begrepsforklaringer: boolean;
 };
 
 type SessionToggleState = Omit<ToggleState, 'utviklersnacks'>;
@@ -22,6 +23,7 @@ const defaultToggleState: SessionToggleState = {
     kanOverstyreAlleMedlemskapsstatuser: false,
     nyttVarseldesign: false,
     nyttSaksbildeoppsett: false,
+    begrepsforklaringer: false,
 };
 
 const toggleState = atomWithSessionStorage<SessionToggleState>('toggleState', defaultToggleState);
@@ -75,6 +77,10 @@ export function useNyttVarseldesign(): boolean {
 
 export function useNyttSaksbildeoppsett(): boolean {
     return useAtomValue(toggleState).nyttSaksbildeoppsett && erUtvikling;
+}
+
+export function useBegrepsforklaringer(): boolean {
+    return useAtomValue(toggleState).begrepsforklaringer && erUtvikling;
 }
 
 export const useUtviklersnacks = (): boolean => useAtomValue(utviklersnacksState);
