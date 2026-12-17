@@ -3,6 +3,7 @@ import { useAtom, useAtomValue } from 'jotai';
 import type { SetStateAction } from 'react';
 
 import { erUtvikling } from '@/env';
+import { useMounted } from '@hooks/useMounted';
 import { atomWithLocalStorage, atomWithSessionStorage } from '@state/jotai';
 
 export type ToggleState = {
@@ -80,7 +81,9 @@ export function useNyttSaksbildeoppsett(): boolean {
 }
 
 export function useBegrepsforklaringer(): boolean {
-    return useAtomValue(toggleState).begrepsforklaringer && erUtvikling;
+    const { begrepsforklaringer } = useAtomValue(toggleState);
+    const mounted = useMounted();
+    return mounted && begrepsforklaringer && erUtvikling;
 }
 
 export const useUtviklersnacks = (): boolean => useAtomValue(utviklersnacksState);
