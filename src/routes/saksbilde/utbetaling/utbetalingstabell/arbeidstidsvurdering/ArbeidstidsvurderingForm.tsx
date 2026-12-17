@@ -37,6 +37,8 @@ interface ArbeidstidsvurderingFormProps {
     overlappendeArbeidsgivere: ApiArbeidsgiver[];
     initierendeVedtaksperiodeId: string;
     setVurdererArbeidstid: (vurderer: boolean) => void;
+    // I dagoversikten har redigeringspanelet allerede overskrift, bakgrunn og avbryt-knapp
+    iDagoversikten?: boolean;
 }
 
 export const ArbeidstidsvurderingForm = ({
@@ -46,6 +48,7 @@ export const ArbeidstidsvurderingForm = ({
     overlappendeArbeidsgivere,
     initierendeVedtaksperiodeId,
     setVurdererArbeidstid,
+    iDagoversikten = false,
 }: ArbeidstidsvurderingFormProps): ReactElement => {
     const { personPseudoId } = useParams<{ personPseudoId: string }>();
     const { isLoading, error, postArbeidstidsvurdering } = usePostArbeidstidsvurderingMedToast(personPseudoId, () =>
@@ -95,18 +98,24 @@ export const ArbeidstidsvurderingForm = ({
     };
 
     return (
-        <Box background="neutral-soft" as="article" padding="space-16">
-            <HStack gap="space-8" paddingBlock="space-0 space-12">
-                <Heading size="small">Arbeidstidsvurdering</Heading>
-                <Button
-                    size="xsmall"
-                    variant="tertiary"
-                    icon={<XMarkIcon aria-hidden />}
-                    onClick={() => setVurdererArbeidstid(false)}
-                >
-                    Avbryt
-                </Button>
-            </HStack>
+        <Box
+            background={iDagoversikten ? undefined : 'neutral-soft'}
+            as="article"
+            padding={iDagoversikten ? 'space-0' : 'space-16'}
+        >
+            {!iDagoversikten && (
+                <HStack gap="space-8" paddingBlock="space-0 space-12">
+                    <Heading size="small">Arbeidstidsvurdering</Heading>
+                    <Button
+                        size="xsmall"
+                        variant="tertiary"
+                        icon={<XMarkIcon aria-hidden />}
+                        onClick={() => setVurdererArbeidstid(false)}
+                    >
+                        Avbryt
+                    </Button>
+                </HStack>
+            )}
             <FormProvider {...form}>
                 <form className={styles.form} onSubmit={form.handleSubmit(submitForm)}>
                     <Innledning />

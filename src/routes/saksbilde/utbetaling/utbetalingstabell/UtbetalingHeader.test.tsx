@@ -22,14 +22,15 @@ beforeEach(() => {
 });
 
 describe('UtbetalingHeader', () => {
-    it('viser «Vurder oppholdskrav» til høyre for de andre handlingene', () => {
-        renderHeader();
+    it('viser «Vurder oppholdskrav» og «Vurder arbeidstid» til høyre for de andre handlingene', () => {
+        renderHeader({ kanVurdereArbeidstid: true });
 
         expect(screen.getAllByRole('button').map((knapp) => knapp.textContent)).toEqual([
             'Legg til dager',
             'Endre dagtype',
             'Endre graderte ytelser',
             'Vurder oppholdskrav',
+            'Vurder arbeidstid',
         ]);
     });
 
@@ -50,6 +51,12 @@ describe('UtbetalingHeader', () => {
         expect(screen.getByRole('button', { name: 'Endre dagtype' })).toBeVisible();
     });
 
+    it('viser ikke «Vurder arbeidstid» når arbeidstiden ikke skal vurderes', () => {
+        renderHeader();
+
+        expect(screen.queryByRole('button', { name: 'Vurder arbeidstid' })).not.toBeInTheDocument();
+    });
+
     it('viser ingen handlinger når perioden er forkastet', () => {
         renderHeader({ periodeErForkastet: true });
 
@@ -57,12 +64,16 @@ describe('UtbetalingHeader', () => {
     });
 });
 
-function renderHeader({ periodeErForkastet = false }: { periodeErForkastet?: boolean } = {}) {
+function renderHeader({
+    periodeErForkastet = false,
+    kanVurdereArbeidstid = false,
+}: { periodeErForkastet?: boolean; kanVurdereArbeidstid?: boolean } = {}) {
     return render(
         <UtbetalingHeader
             periodeErForkastet={periodeErForkastet}
             velgEndringshandling={velgEndringshandling}
             kanLeggeTilDager
+            kanVurdereArbeidstid={kanVurdereArbeidstid}
             inntektsforholdReferanse={{ type: 'Selvstendig Næring' }}
         />,
     );

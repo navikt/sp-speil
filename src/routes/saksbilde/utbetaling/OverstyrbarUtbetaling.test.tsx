@@ -19,6 +19,8 @@ import { OverstyrbarUtbetaling } from './OverstyrbarUtbetaling';
 
 let postOverstyringArguments: [Utbetalingstabelldag[], string] | [] = [];
 
+const arbeidstid = vi.hoisted(() => ({ harDagerUnder20Prosent: false }));
+
 vi.mock('@hooks/brukerrolleHooks', () => ({
     useHarSkrivetilgang: () => true,
     useHarBeslutterrolle: () => true,
@@ -59,6 +61,16 @@ vi.mock('@io/rest/generated/avslagsdager/vurderinger/vurderinger', async (import
     }),
 }));
 
+vi.mock(
+    '@saksbilde/utbetaling/utbetalingstabell/arbeidstidsvurdering/arbeidstidsvurdering',
+    async (importOriginal) => ({
+        ...(await importOriginal<
+            typeof import('@saksbilde/utbetaling/utbetalingstabell/arbeidstidsvurdering/arbeidstidsvurdering')
+        >()),
+        harPeriodeDagerMedUnder20ProsentTotalGrad: () => arbeidstid.harDagerUnder20Prosent,
+    }),
+);
+
 vi.mock('./utbetalingstabell/useAlderVedSkjæringstidspunkt', () => ({
     useAlderVedSkjæringstidspunkt: () => 30,
 }));
@@ -75,6 +87,7 @@ describe('OverstyrbarUtbetaling', () => {
     beforeEach(() => {
         (useErCoachFagkoordinatorEllerSupersaksbehandler as Mock).mockReturnValue(false);
         (useGraderteAndreYtelser as Mock).mockReturnValue([]);
+        arbeidstid.harDagerUnder20Prosent = false;
     });
 
     test('overstyrer utbetalingstabell', async () => {
@@ -431,6 +444,42 @@ describe('OverstyrbarUtbetaling', () => {
 
         expect(screen.queryByRole('heading', { name: 'Vurder oppholdskrav' })).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Vurder oppholdskrav' })).toBeVisible();
+    });
+
+    test('viser ikke «Vurder arbeidstid» når ingen dager har under 20 % total grad', () => {
+        renderOverstyring(dager);
+
+        expect(screen.queryByRole('button', { name: 'Vurder arbeidstid' })).not.toBeInTheDocument();
+    });
+
+    test('«Vurder arbeidstid» åpner arbeidstidsvurderingen i redigeringspanelet', async () => {
+        arbeidstid.harDagerUnder20Prosent = true;
+        const periode = enBeregnetPeriode({ fom: '2022-01-01', tom: '2022-01-31' }).medSkjæringstidspunkt('2022-01-01');
+        const arbeidsgiver = enArbeidsgiver().medPerioder([periode]);
+        render(
+            <OverstyrbarUtbetaling
+                inntektsforhold={arbeidsgiver}
+                person={enPerson().medArbeidsgivere([arbeidsgiver])}
+                dager={dager}
+                periode={periode}
+            />,
+        );
+
+        const dagtabell = screen.getByRole('table', { name: /^Utbetalinger for sykmeldingsperiode/ });
+        const kolonnerFør = within(dagtabell).getAllByRole('columnheader').length;
+
+        await userEvent.click(screen.getByRole('button', { name: 'Vurder arbeidstid' }));
+
+        expect(screen.getByRole('heading', { name: 'Vurder arbeidstid' })).toBeVisible();
+        expect(screen.getByRole('columnheader', { name: 'Vurdering' })).toBeVisible();
+        expect(within(dagtabell).getAllByRole('columnheader')).toHaveLength(kolonnerFør);
+        expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('overstyring-begrunnelse')).not.toBeInTheDocument();
+
+        await userEvent.click(screen.getAllByRole('button', { name: 'Avbryt' })[0]!);
+
+        expect(screen.queryByRole('heading', { name: 'Vurder arbeidstid' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Vurder arbeidstid' })).toBeVisible();
     });
 });
 
