@@ -245,13 +245,7 @@ export const Saksbilde = () => {
     const verktøylinje = erPåPerioden &&
         !erAnnullert &&
         periodeHarDatoerMedUnder20ProsentTotalGrad &&
-        initierendeVedtaksperiodeId && (
-            <Verktøylinje
-                person={person}
-                aktivPeriode={aktivPeriode}
-                initierendeVedtaksperiodeId={initierendeVedtaksperiodeId}
-            />
-        );
+        initierendeVedtaksperiodeId && <Verktøylinje person={person} aktivPeriode={aktivPeriode} />;
 
     const varslerOgBeskjeder = (
         <SaksbildevarslerOgBeskjeder

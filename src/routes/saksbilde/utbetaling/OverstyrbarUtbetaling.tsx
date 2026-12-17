@@ -1,7 +1,7 @@
 import React, { ReactElement, useEffect, useRef, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
-import { VStack } from '@navikt/ds-react';
+import { Box, VStack } from '@navikt/ds-react';
 
 import { OverstyringFormFields, lagOverstyringSchema } from '@form-schemas/overstyringSkjema';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -15,11 +15,14 @@ import { kanStrekkes } from '@saksbilde/historikk/mapping';
 import { OverstyringToolBar } from '@saksbilde/utbetaling/OverstyringToolBar';
 import { LeggTilDagerForm } from '@saksbilde/utbetaling/utbetalingstabell/LeggTilDagerForm';
 import { Endringshandling, UtbetalingHeader } from '@saksbilde/utbetaling/utbetalingstabell/UtbetalingHeader';
+import { ArbeidstidsvurderingForm } from '@saksbilde/utbetaling/utbetalingstabell/arbeidstidsvurdering/ArbeidstidsvurderingForm';
+import { harPeriodeDagerMedUnder20ProsentTotalGrad } from '@saksbilde/utbetaling/utbetalingstabell/arbeidstidsvurdering/arbeidstidsvurdering';
+import { useArbeidstidsvurdering } from '@saksbilde/utbetaling/utbetalingstabell/arbeidstidsvurdering/useArbeidstidsvurdering';
 import { EndreDagerForm } from '@saksbilde/utbetaling/utbetalingstabell/endringForm/EndreDagerForm';
 import { GraderteAndreYtelserForm } from '@saksbilde/utbetaling/utbetalingstabell/endringForm/GraderteAndreYtelserForm';
 import type { Dagendring } from '@saksbilde/utbetaling/utbetalingstabell/endringForm/types';
 import { finnGraderteAndreYtelser, useGraderteAndreYtelser } from '@state/graderteAndreYtelser';
-import { Inntektsforhold, tilReferanse } from '@state/inntektsforhold/inntektsforhold';
+import { Inntektsforhold, finnAlleInntektsforhold, tilReferanse } from '@state/inntektsforhold/inntektsforhold';
 import { Utbetalingstabelldag } from '@typer/utbetalingstabell';
 import { cn } from '@utils/tw';
 import { isBeregnetPeriode, isSelvstendigNaering } from '@utils/typeguards';
@@ -54,6 +57,19 @@ export function OverstyrbarUtbetaling({
         endringshandling === 'Endre graderte ytelser' ||
         endringshandling === 'Vurder oppholdskrav';
     const fordelerGraderteYtelser = endringshandling === 'Endre graderte ytelser';
+    const vurdererArbeidstid = endringshandling === 'Vurder arbeidstid';
+    // Arbeidstiden vurderes i et eget skjema over tabellen, så tabellen skal se ut som vanlig
+    const redigererTabellen = overstyrer && !vurdererArbeidstid;
+    const lagrerDagendringer = redigererTabellen && endringshandling !== 'Vurder oppholdskrav';
+
+    const arbeidstidsvurdering = useArbeidstidsvurdering(person, periode);
+    const kanVurdereArbeidstid =
+        !arbeidstidsvurdering.visesSomLesevisning &&
+        harPeriodeDagerMedUnder20ProsentTotalGrad(
+            periode,
+            finnAlleInntektsforhold(person),
+            periode.skjaeringstidspunkt,
+        );
 
     const { postOverstyring, error, done } = useOverstyrDager();
     const graderteAndreYtelser = finnGraderteAndreYtelser(useGraderteAndreYtelser(), inntektsforhold);
@@ -138,9 +154,12 @@ export function OverstyrbarUtbetaling({
     return (
         <VStack
             as="section"
-            gap="space-16"
-            paddingBlock={overstyrer ? 'space-16 space-64' : 'space-0 space-64'}
-            className={cn('relative h-full', overstyrer && 'h-max overflow-y-hidden bg-ax-bg-info-soft pr-8 pl-0')}
+            gap={vurdererArbeidstid ? 'space-36' : 'space-16'}
+            paddingBlock={redigererTabellen ? 'space-16 space-64' : 'space-0 space-64'}
+            className={cn(
+                'relative h-full',
+                redigererTabellen && 'h-max overflow-y-hidden bg-ax-bg-info-soft pr-8 pl-0',
+            )}
             data-testid="utbetaling"
         >
             {!overstyrer && (
@@ -150,14 +169,36 @@ export function OverstyrbarUtbetaling({
                     }
                     velgEndringshandling={setEndringshandling}
                     kanLeggeTilDager={kanStrekkes(periode, inntektsforhold)}
+                    kanVurdereArbeidstid={kanVurdereArbeidstid}
                     inntektsforholdReferanse={tilReferanse(inntektsforhold)}
                 />
             )}
+            {vurdererArbeidstid && (
+                <Box
+                    paddingBlock="space-16 space-24"
+                    paddingInline="space-0 space-32"
+                    className="bg-ax-bg-info-soft inset-shadow-[3px_0px] inset-shadow-ax-border-accent-strong"
+                >
+                    <OverstyringToolBar tittel={endringshandling} avbryt={avbryt}>
+                        <ArbeidstidsvurderingForm
+                            person={person}
+                            aktivPeriode={periode}
+                            oppkuttedePerioder={arbeidstidsvurdering.oppkuttedePerioder}
+                            overlappendeArbeidsgivere={arbeidstidsvurdering.overlappendeArbeidsgivere}
+                            initierendeVedtaksperiodeId={periode.vedtaksperiodeId}
+                            setVurdererArbeidstid={avbryt}
+                            iDagoversikten
+                        />
+                    </OverstyringToolBar>
+                </Box>
+            )}
             <VStack
                 gap="space-16"
-                className={cn(overstyrer && '-mt-4 pt-4 inset-shadow-[3px_0px] inset-shadow-ax-border-accent-strong')}
+                className={cn(
+                    redigererTabellen && '-mt-4 pt-4 inset-shadow-[3px_0px] inset-shadow-ax-border-accent-strong',
+                )}
             >
-                {overstyrer && (
+                {redigererTabellen && (
                     <OverstyringToolBar tittel={endringshandling} avbryt={avbryt}>
                         {endringshandling === 'Legg til dager' && (
                             <LeggTilDagerForm
@@ -175,7 +216,7 @@ export function OverstyrbarUtbetaling({
                         dager={alleDager}
                         lokaleOverstyringer={alleOverstyrteDager}
                         markerteDager={markerteDager}
-                        overstyrer={overstyrer}
+                        overstyrer={redigererTabellen}
                         harRadmarkering={markererDager}
                         slettSisteNyeDag={slettSisteNyeDag}
                         person={person}
@@ -222,7 +263,7 @@ export function OverstyrbarUtbetaling({
                             onLagret={avbryt}
                         />
                     )}
-                    {overstyrer && endringshandling !== 'Vurder oppholdskrav' && (
+                    {lagrerDagendringer && (
                         <FormProvider {...form}>
                             <form onSubmit={form.handleSubmit(onSubmitOverstyring)} autoComplete="off">
                                 <OverstyringForm

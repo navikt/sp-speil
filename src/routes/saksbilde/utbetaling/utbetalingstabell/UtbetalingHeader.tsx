@@ -7,12 +7,18 @@ import { useErCoachFagkoordinatorEllerSupersaksbehandler } from '@hooks/brukerro
 import { InntektsforholdReferanse } from '@state/inntektsforhold/inntektsforhold';
 import { useKanVurdereOppholdskrav } from '@state/toggles';
 
-export type Endringshandling = 'Legg til dager' | 'Endre dagtype' | 'Endre graderte ytelser' | 'Vurder oppholdskrav';
+export type Endringshandling =
+    | 'Legg til dager'
+    | 'Endre dagtype'
+    | 'Endre graderte ytelser'
+    | 'Vurder oppholdskrav'
+    | 'Vurder arbeidstid';
 
 interface UtbetalingHeaderProps {
     periodeErForkastet: boolean;
     velgEndringshandling: (handling: Endringshandling) => void;
     kanLeggeTilDager: boolean;
+    kanVurdereArbeidstid: boolean;
     inntektsforholdReferanse: InntektsforholdReferanse;
 }
 
@@ -20,6 +26,7 @@ export function UtbetalingHeader({
     periodeErForkastet,
     velgEndringshandling,
     kanLeggeTilDager,
+    kanVurdereArbeidstid,
     inntektsforholdReferanse,
 }: UtbetalingHeaderProps): ReactElement {
     const skalSeGraderteAndreYtelser = useErCoachFagkoordinatorEllerSupersaksbehandler();
@@ -29,6 +36,7 @@ export function UtbetalingHeader({
         'Endre dagtype',
         skalSeGraderteAndreYtelser && 'Endre graderte ytelser',
         kanVurdereOppholdskrav && 'Vurder oppholdskrav',
+        kanVurdereArbeidstid && 'Vurder arbeidstid',
     ].filter((handling): handling is Endringshandling => handling !== false);
 
     return (
