@@ -4,8 +4,15 @@ import { PropsWithChildren, ReactElement } from 'react';
 import { BodyShort, HStack, Skeleton } from '@navikt/ds-react';
 
 import { ErrorBoundary } from '@components/ErrorBoundary';
-import { useGetPerson } from '@io/rest/generated/personer/personer';
+import {
+    useGetBehandlendeEnhetForPerson,
+    useGetKrrRegistrertStatusForPerson,
+    useGetPerson,
+    useGetSaksbehandlerStans,
+} from '@io/rest/generated/personer/personer';
+import { useGetBruker } from '@io/rest/generated/saksbehandlere/saksbehandlere';
 import { ApiPersonKjønn } from '@io/rest/generated/spesialist.schemas';
+import { useFetchPersonQuery } from '@state/person';
 import { cn } from '@utils/tw';
 
 import { GenderIcon } from './GenderIcon';
@@ -39,6 +46,7 @@ export function PersonHeaderFrame({ children, className }: PropsWithChildren<{ c
 function PersonHeaderContainer(): ReactElement | null {
     const { personPseudoId } = useParams<{ personPseudoId: string }>();
     const { isPending, isError, data: person } = useGetPerson(personPseudoId);
+    const innholdLastes = useLasterInnholdIPersonlinja(personPseudoId);
 
     if (isPending) {
         return <PersonHeaderSkeleton />;
@@ -46,6 +54,10 @@ function PersonHeaderContainer(): ReactElement | null {
 
     if (isError) {
         return <PersonHeaderError />;
+    }
+
+    if (innholdLastes) {
+        return <PersonHeaderSkeleton />;
     }
 
     if (!person) {
@@ -87,4 +99,14 @@ export function PersonHeader(): ReactElement {
             <PersonHeaderContainer />
         </ErrorBoundary>
     );
+}
+
+function useLasterInnholdIPersonlinja(personPseudoId: string): boolean {
+    const enhet = useGetBehandlendeEnhetForPerson(personPseudoId);
+    const krrStatus = useGetKrrRegistrertStatusForPerson(personPseudoId);
+    const stans = useGetSaksbehandlerStans(personPseudoId);
+    const saksbilde = useFetchPersonQuery();
+    const bruker = useGetBruker();
+
+    return enhet.isLoading || krrStatus.isLoading || stans.isLoading || saksbilde.loading || bruker.isLoading;
 }
