@@ -36,7 +36,7 @@ const TilkommenInntektHistorikkWithContent = (): ReactElement => {
         },
     ]);
 
-    if (fetchPersonLoading || hentTilkommenInntektLoading) return <HistorikkSkeleton />;
+    if (fetchPersonLoading || hentTilkommenInntektLoading) return <HistorikkSkeleton erTilkommenInntekt />;
 
     const tilkommenInntekt = tilkommenInntektData
         ?.flatMap((tilkommenInntektskilde) => tilkommenInntektskilde.inntekter)

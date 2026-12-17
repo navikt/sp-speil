@@ -1,7 +1,7 @@
 import { useParams } from 'next/navigation';
 import { ReactElement } from 'react';
 
-import { HStack } from '@navikt/ds-react';
+import { HStack, Skeleton, VStack } from '@navikt/ds-react';
 
 import { Kilde } from '@components/Kilde';
 import { ApiSaksbildePerson } from '@io/rest/generated/spesialist.schemas';
@@ -57,3 +57,29 @@ export const OpenedDokument = ({ person }: OpenedDokumentProps): ReactElement | 
         </div>
     );
 };
+
+export function OpenedDokumentSkeleton(): ReactElement | null {
+    const åpnedeDokumenter = useOpenedDocuments();
+
+    if (åpnedeDokumenter.length === 0) return null;
+
+    return (
+        <div className={styles.dokumenter}>
+            {åpnedeDokumenter.map((dokument, index) => (
+                <div className={styles.dokument} key={`dokument${index}`}>
+                    <HStack gap="space-8" align="center" marginBlock="space-0 space-16">
+                        <Kilde className={styles.ikon} type={getKildetype(dokument.dokumenttype)}>
+                            {getKildetekst(dokument.dokumenttype)}
+                        </Kilde>
+                        <HendelseDate timestamp={dokument.timestamp} />
+                    </HStack>
+                    <VStack gap="space-4">
+                        <Skeleton variant="text" width="100%" />
+                        <Skeleton variant="text" width="100%" />
+                        <Skeleton variant="text" width="60%" />
+                    </VStack>
+                </div>
+            ))}
+        </div>
+    );
+}
