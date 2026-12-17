@@ -24,6 +24,7 @@ import { enBeregnetPeriode, enDag, enUberegnetPeriode } from '@test-data/periode
 import { enPerson } from '@test-data/person';
 import { enUtbetaling } from '@test-data/utbetaling';
 import { render, screen, within } from '@test-utils';
+import userEvent from '@testing-library/user-event';
 import { generateId } from '@utils/generateId';
 
 import { Utbetaling } from './Utbetaling';
@@ -264,6 +265,29 @@ describe('Utbetaling', () => {
         const rader = screen.getAllByRole('row');
         expect(within(radForDato(rader, '10.01.2020')).getByText('Utlandsopphold')).toBeVisible();
         expect(within(radForDato(rader, '09.01.2020')).queryByText('Utlandsopphold')).not.toBeInTheDocument();
+    });
+
+    it('viser bare «Vurder arbeidstid» når en periode til godkjenning mangler aktiv oppgave', async () => {
+        (useAktivOppgaveForPeriode as Mock).mockReturnValue(null);
+        const tidslinje = [enDag({ dato: '2020-01-01', utbetalingsinfo: { totalGrad: 15 } })];
+        const periode = enBeregnetPeriode({
+            fom: '2020-01-01',
+            tom: '2020-01-01',
+            skjaeringstidspunkt: '2020-01-01',
+            tidslinje,
+        }).somErTilGodkjenning();
+        const arbeidsgiver = enArbeidsgiver().medPerioder([periode]);
+        const person = enPerson().medArbeidsgivere([arbeidsgiver]);
+
+        render(<Utbetaling person={person} periode={periode} />);
+
+        expect(screen.queryByRole('button', { name: 'Endre dagtype' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Legg til dager' })).not.toBeInTheDocument();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Vurder arbeidstid' }));
+
+        expect(screen.getByRole('heading', { name: 'Vurder arbeidstid' })).toBeVisible();
+        expect(screen.getByRole('columnheader', { name: 'Vurdering' })).toBeVisible();
     });
 });
 

@@ -62,16 +62,24 @@ describe('UtbetalingHeader', () => {
 
         expect(screen.queryByRole('button', { name: 'Vurder oppholdskrav' })).not.toBeInTheDocument();
     });
+
+    it('viser bare «Vurder arbeidstid» når dager ikke kan overstyres', () => {
+        renderHeader({ kanOverstyreDager: false, kanVurdereArbeidstid: true });
+
+        expect(screen.getAllByRole('button').map((knapp) => knapp.textContent)).toEqual(['Vurder arbeidstid']);
+    });
 });
 
 function renderHeader({
     periodeErForkastet = false,
+    kanOverstyreDager = true,
     kanVurdereArbeidstid = false,
-}: { periodeErForkastet?: boolean; kanVurdereArbeidstid?: boolean } = {}) {
+}: { periodeErForkastet?: boolean; kanOverstyreDager?: boolean; kanVurdereArbeidstid?: boolean } = {}) {
     return render(
         <UtbetalingHeader
             periodeErForkastet={periodeErForkastet}
             velgEndringshandling={velgEndringshandling}
+            kanOverstyreDager={kanOverstyreDager}
             kanLeggeTilDager
             kanVurdereArbeidstid={kanVurdereArbeidstid}
             inntektsforholdReferanse={{ type: 'Selvstendig Næring' }}
