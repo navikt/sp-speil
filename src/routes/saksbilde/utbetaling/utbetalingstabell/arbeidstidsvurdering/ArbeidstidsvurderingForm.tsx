@@ -35,7 +35,7 @@ interface ArbeidstidsvurderingFormProps {
     oppkuttedePerioder: DatePeriod[] | null;
     overlappendeArbeidsgivere: ApiArbeidsgiver[];
     initierendeVedtaksperiodeId: string;
-    setVurdererArbeidstid: (vurderer: boolean) => void;
+    onLukk: () => void;
 }
 
 export const ArbeidstidsvurderingForm = ({
@@ -44,12 +44,10 @@ export const ArbeidstidsvurderingForm = ({
     oppkuttedePerioder,
     overlappendeArbeidsgivere,
     initierendeVedtaksperiodeId,
-    setVurdererArbeidstid,
+    onLukk,
 }: ArbeidstidsvurderingFormProps): ReactElement => {
     const { personPseudoId } = useParams<{ personPseudoId: string }>();
-    const { isLoading, error, postArbeidstidsvurdering } = usePostArbeidstidsvurderingMedToast(personPseudoId, () =>
-        setVurdererArbeidstid(false),
-    );
+    const { isLoading, error, postArbeidstidsvurdering } = usePostArbeidstidsvurderingMedToast(personPseudoId, onLukk);
     const form = useForm<ArbeidstidsvurderingFormFields>();
     const feiloppsummeringRef = useRef<HTMLDivElement>(null);
 
@@ -114,12 +112,7 @@ export const ArbeidstidsvurderingForm = ({
                         <ButtonKreverSkrivetilgang size="small" variant="secondary" type="submit" loading={isLoading}>
                             Lagre
                         </ButtonKreverSkrivetilgang>
-                        <Button
-                            size="small"
-                            variant="tertiary"
-                            type="button"
-                            onClick={() => setVurdererArbeidstid(false)}
-                        >
+                        <Button size="small" variant="tertiary" type="button" onClick={onLukk}>
                             Avbryt
                         </Button>
                     </HStack>
