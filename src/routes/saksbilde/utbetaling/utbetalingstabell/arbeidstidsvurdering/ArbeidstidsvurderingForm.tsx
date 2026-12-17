@@ -10,8 +10,7 @@ import {
     useFormContext,
 } from 'react-hook-form';
 
-import { XMarkIcon } from '@navikt/aksel-icons';
-import { BodyShort, Box, Button, ErrorMessage, HStack, Heading, Table, Textarea, VStack } from '@navikt/ds-react';
+import { BodyShort, Box, Button, ErrorMessage, HStack, Table, Textarea, VStack } from '@navikt/ds-react';
 
 import { Feiloppsummering, Skjemafeil } from '@components/Feiloppsummering';
 import { ButtonKreverSkrivetilgang } from '@components/skrivetilgang/ButtonKreverSkrivetilgang';
@@ -37,8 +36,6 @@ interface ArbeidstidsvurderingFormProps {
     overlappendeArbeidsgivere: ApiArbeidsgiver[];
     initierendeVedtaksperiodeId: string;
     setVurdererArbeidstid: (vurderer: boolean) => void;
-    // I dagoversikten har redigeringspanelet allerede overskrift, bakgrunn og avbryt-knapp
-    iDagoversikten?: boolean;
 }
 
 export const ArbeidstidsvurderingForm = ({
@@ -48,7 +45,6 @@ export const ArbeidstidsvurderingForm = ({
     overlappendeArbeidsgivere,
     initierendeVedtaksperiodeId,
     setVurdererArbeidstid,
-    iDagoversikten = false,
 }: ArbeidstidsvurderingFormProps): ReactElement => {
     const { personPseudoId } = useParams<{ personPseudoId: string }>();
     const { isLoading, error, postArbeidstidsvurdering } = usePostArbeidstidsvurderingMedToast(personPseudoId, () =>
@@ -98,24 +94,7 @@ export const ArbeidstidsvurderingForm = ({
     };
 
     return (
-        <Box
-            background={iDagoversikten ? undefined : 'neutral-soft'}
-            as="article"
-            padding={iDagoversikten ? 'space-0' : 'space-16'}
-        >
-            {!iDagoversikten && (
-                <HStack gap="space-8" paddingBlock="space-0 space-12">
-                    <Heading size="small">Arbeidstidsvurdering</Heading>
-                    <Button
-                        size="xsmall"
-                        variant="tertiary"
-                        icon={<XMarkIcon aria-hidden />}
-                        onClick={() => setVurdererArbeidstid(false)}
-                    >
-                        Avbryt
-                    </Button>
-                </HStack>
-            )}
+        <Box as="article" padding="space-0">
             <FormProvider {...form}>
                 <form className={styles.form} onSubmit={form.handleSubmit(submitForm)}>
                     <Innledning />
