@@ -17,6 +17,7 @@ export type Endringshandling =
 interface UtbetalingHeaderProps {
     periodeErForkastet: boolean;
     velgEndringshandling: (handling: Endringshandling) => void;
+    kanOverstyreDager?: boolean;
     kanLeggeTilDager: boolean;
     kanVurdereArbeidstid: boolean;
     inntektsforholdReferanse: InntektsforholdReferanse;
@@ -25,6 +26,7 @@ interface UtbetalingHeaderProps {
 export function UtbetalingHeader({
     periodeErForkastet,
     velgEndringshandling,
+    kanOverstyreDager = true,
     kanLeggeTilDager,
     kanVurdereArbeidstid,
     inntektsforholdReferanse,
@@ -32,10 +34,10 @@ export function UtbetalingHeader({
     const skalSeGraderteAndreYtelser = useErCoachFagkoordinatorEllerSupersaksbehandler();
     const kanVurdereOppholdskrav = useKanVurdereOppholdskrav();
     const endringshandlinger = [
-        kanLeggeTilDager && 'Legg til dager',
-        'Endre dagtype',
-        skalSeGraderteAndreYtelser && 'Endre graderte ytelser',
-        kanVurdereOppholdskrav && 'Vurder oppholdskrav',
+        kanOverstyreDager && kanLeggeTilDager && 'Legg til dager',
+        kanOverstyreDager && 'Endre dagtype',
+        kanOverstyreDager && skalSeGraderteAndreYtelser && 'Endre graderte ytelser',
+        kanOverstyreDager && kanVurdereOppholdskrav && 'Vurder oppholdskrav',
         kanVurdereArbeidstid && 'Vurder arbeidstid',
     ].filter((handling): handling is Endringshandling => handling !== false);
 

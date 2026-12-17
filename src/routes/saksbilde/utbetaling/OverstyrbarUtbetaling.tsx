@@ -41,6 +41,7 @@ interface OverstyrbarUtbetalingProps {
     inntektsforhold: Inntektsforhold;
     dager: Map<string, Utbetalingstabelldag>;
     periode: ApiBeregnetPeriode | ApiUberegnetPeriode;
+    kanOverstyreDager?: boolean;
 }
 
 export function OverstyrbarUtbetaling({
@@ -48,6 +49,7 @@ export function OverstyrbarUtbetaling({
     inntektsforhold,
     dager,
     periode,
+    kanOverstyreDager = true,
 }: OverstyrbarUtbetalingProps): ReactElement {
     const aktuellPeriode = useRef(periode);
 
@@ -162,6 +164,7 @@ export function OverstyrbarUtbetaling({
                         isBeregnetPeriode(periode) && periode.utbetaling.status === ApiUtbetalingstatus.FORKASTET
                     }
                     velgEndringshandling={setEndringshandling}
+                    kanOverstyreDager={kanOverstyreDager}
                     kanLeggeTilDager={kanStrekkes(periode, inntektsforhold)}
                     kanVurdereArbeidstid={arbeidstidsvurdering.kanVurdereArbeidstid}
                     inntektsforholdReferanse={tilReferanse(inntektsforhold)}

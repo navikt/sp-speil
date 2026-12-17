@@ -28,6 +28,7 @@ import { isBeregnetPeriode, isPerson, isUberegnetPeriode } from '@utils/typeguar
 
 import { OverstyrbarUtbetaling } from './OverstyrbarUtbetaling';
 import { Utbetalingstabell } from './utbetalingstabell/Utbetalingstabell';
+import { useArbeidstidsvurdering } from './utbetalingstabell/arbeidstidsvurdering/useArbeidstidsvurdering';
 import { useTabelldagerMap } from './utbetalingstabell/useTabelldagerMap';
 
 const useIsInCurrentBehandling = (person: ApiSaksbildePerson): boolean => {
@@ -131,9 +132,17 @@ const UtbetalingBeregnetPeriode = ({
     });
 
     const kanEndres = overstyringIsEnabled.value || revurderingIsEnabled.value || overstyrRevurderingIsEnabled.value;
+    const kanOverstyreDager = kanEndres && !readOnly && erAktivPeriodeLikEllerFørPeriodeTilGodkjenning;
+    const { kanVurdereArbeidstid } = useArbeidstidsvurdering(person, period);
 
-    return kanEndres && !readOnly && erAktivPeriodeLikEllerFørPeriodeTilGodkjenning ? (
-        <OverstyrbarUtbetaling person={person} inntektsforhold={inntektsforhold} dager={dager} periode={period} />
+    return kanOverstyreDager || kanVurdereArbeidstid ? (
+        <OverstyrbarUtbetaling
+            person={person}
+            inntektsforhold={inntektsforhold}
+            dager={dager}
+            periode={period}
+            kanOverstyreDager={kanOverstyreDager}
+        />
     ) : (
         <ReadonlyUtbetaling
             fom={period.fom}
@@ -172,10 +181,18 @@ const UtbetalingUberegnetPeriode = ({
         periode.skjaeringstidspunkt,
     );
     const serPåTidligereBehandling = useSerPåTidligereBehandling(person);
+    const kanOverstyreDager = !skjæringstidspunktHarPeriodeTilBeslutter && !serPåTidligereBehandling;
+    const { kanVurdereArbeidstid } = useArbeidstidsvurdering(person, periode);
     if (!person) return null;
 
-    return !skjæringstidspunktHarPeriodeTilBeslutter && !serPåTidligereBehandling ? (
-        <OverstyrbarUtbetaling person={person} inntektsforhold={inntektsforhold} dager={dager} periode={periode} />
+    return kanOverstyreDager || kanVurdereArbeidstid ? (
+        <OverstyrbarUtbetaling
+            person={person}
+            inntektsforhold={inntektsforhold}
+            dager={dager}
+            periode={periode}
+            kanOverstyreDager={kanOverstyreDager}
+        />
     ) : (
         <ReadonlyUtbetaling
             fom={periode.fom}
