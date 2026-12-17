@@ -34,6 +34,8 @@ import { Utbetalingstabell } from './utbetalingstabell/Utbetalingstabell';
 import { useDagendringer } from './utbetalingstabell/useDagendringer';
 import { useOverstyrDager } from './utbetalingstabell/useOverstyrDager';
 
+const redigeringslinje = 'inset-shadow-[3px_0px] inset-shadow-ax-border-accent-strong';
+
 interface OverstyrbarUtbetalingProps {
     person: ApiSaksbildePerson;
     inntektsforhold: Inntektsforhold;
@@ -169,7 +171,7 @@ export function OverstyrbarUtbetaling({
                 <Box
                     paddingBlock="space-16 space-24"
                     paddingInline="space-0 space-32"
-                    className="bg-ax-bg-info-soft inset-shadow-[3px_0px] inset-shadow-ax-border-accent-strong"
+                    className={cn('bg-ax-bg-info-soft', redigeringslinje)}
                 >
                     <OverstyringToolBar tittel={endringshandling} avbryt={avbryt}>
                         <ArbeidstidsvurderingForm
@@ -185,9 +187,7 @@ export function OverstyrbarUtbetaling({
             )}
             <VStack
                 gap="space-16"
-                className={cn(
-                    redigererTabellen && '-mt-4 pt-4 inset-shadow-[3px_0px] inset-shadow-ax-border-accent-strong',
-                )}
+                className={cn(redigererTabellen && '-mt-4 pt-4', redigererTabellen && redigeringslinje)}
             >
                 {redigererTabellen && (
                     <OverstyringToolBar tittel={endringshandling} avbryt={avbryt}>
