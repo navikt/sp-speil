@@ -13,7 +13,6 @@ import { PeriodeViewSkeleton } from '@saksbilde/saksbilder/PeriodeViewSkeleton';
 import { Sykepengegrunnlag } from '@saksbilde/sykepengegrunnlag/Sykepengegrunnlag';
 import { Utbetaling } from '@saksbilde/utbetaling/Utbetaling';
 import { harPeriodeDagerMedUnder20ProsentTotalGrad } from '@saksbilde/utbetaling/utbetalingstabell/arbeidstidsvurdering/arbeidstidsvurdering';
-import { finnInitierendeVedtaksperiodeIdFraOverlappendePeriode } from '@saksbilde/utils';
 import { Beskjed } from '@saksbilde/varsler/Beskjeder';
 import { SaksbildevarslerOgBeskjeder } from '@saksbilde/varsler/SaksbildevarslerOgBeskjeder';
 import { Inngangsvilkår } from '@saksbilde/vilkår/Inngangsvilkår';
@@ -211,11 +210,6 @@ export const Saksbilde = () => {
     }
 
     const inntektsforhold = finnAlleInntektsforhold(person);
-    const initierendeVedtaksperiodeId =
-        isBeregnetPeriode(aktivPeriode) || isUberegnetPeriode(aktivPeriode)
-            ? aktivPeriode.vedtaksperiodeId
-            : finnInitierendeVedtaksperiodeIdFraOverlappendePeriode(inntektsforhold, aktivPeriode);
-
     const periodeHarDatoerMedUnder20ProsentTotalGrad = harPeriodeDagerMedUnder20ProsentTotalGrad(
         aktivPeriode,
         inntektsforhold,
@@ -242,10 +236,9 @@ export const Saksbilde = () => {
         }
     };
 
-    const verktøylinje = erPåPerioden &&
-        !erAnnullert &&
-        periodeHarDatoerMedUnder20ProsentTotalGrad &&
-        initierendeVedtaksperiodeId && <Verktøylinje person={person} aktivPeriode={aktivPeriode} />;
+    const verktøylinje = erPåPerioden && !erAnnullert && periodeHarDatoerMedUnder20ProsentTotalGrad && (
+        <Verktøylinje person={person} aktivPeriode={aktivPeriode} />
+    );
 
     const varslerOgBeskjeder = (
         <SaksbildevarslerOgBeskjeder
