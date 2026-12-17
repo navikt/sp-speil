@@ -178,7 +178,7 @@ export function OverstyrbarUtbetaling({
                             oppkuttedePerioder={arbeidstidsvurdering.oppkuttedePerioder}
                             overlappendeArbeidsgivere={arbeidstidsvurdering.overlappendeArbeidsgivere}
                             initierendeVedtaksperiodeId={periode.vedtaksperiodeId}
-                            setVurdererArbeidstid={avbryt}
+                            onLukk={avbryt}
                         />
                     </OverstyringToolBar>
                 </Box>
