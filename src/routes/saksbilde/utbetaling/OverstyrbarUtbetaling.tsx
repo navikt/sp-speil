@@ -16,13 +16,12 @@ import { OverstyringToolBar } from '@saksbilde/utbetaling/OverstyringToolBar';
 import { LeggTilDagerForm } from '@saksbilde/utbetaling/utbetalingstabell/LeggTilDagerForm';
 import { Endringshandling, UtbetalingHeader } from '@saksbilde/utbetaling/utbetalingstabell/UtbetalingHeader';
 import { ArbeidstidsvurderingForm } from '@saksbilde/utbetaling/utbetalingstabell/arbeidstidsvurdering/ArbeidstidsvurderingForm';
-import { harPeriodeDagerMedUnder20ProsentTotalGrad } from '@saksbilde/utbetaling/utbetalingstabell/arbeidstidsvurdering/arbeidstidsvurdering';
 import { useArbeidstidsvurdering } from '@saksbilde/utbetaling/utbetalingstabell/arbeidstidsvurdering/useArbeidstidsvurdering';
 import { EndreDagerForm } from '@saksbilde/utbetaling/utbetalingstabell/endringForm/EndreDagerForm';
 import { GraderteAndreYtelserForm } from '@saksbilde/utbetaling/utbetalingstabell/endringForm/GraderteAndreYtelserForm';
 import type { Dagendring } from '@saksbilde/utbetaling/utbetalingstabell/endringForm/types';
 import { finnGraderteAndreYtelser, useGraderteAndreYtelser } from '@state/graderteAndreYtelser';
-import { Inntektsforhold, finnAlleInntektsforhold, tilReferanse } from '@state/inntektsforhold/inntektsforhold';
+import { Inntektsforhold, tilReferanse } from '@state/inntektsforhold/inntektsforhold';
 import { Utbetalingstabelldag } from '@typer/utbetalingstabell';
 import { cn } from '@utils/tw';
 import { isBeregnetPeriode, isSelvstendigNaering } from '@utils/typeguards';
@@ -63,13 +62,6 @@ export function OverstyrbarUtbetaling({
     const lagrerDagendringer = redigererTabellen && endringshandling !== 'Vurder oppholdskrav';
 
     const arbeidstidsvurdering = useArbeidstidsvurdering(person, periode);
-    const kanVurdereArbeidstid =
-        !arbeidstidsvurdering.visesSomLesevisning &&
-        harPeriodeDagerMedUnder20ProsentTotalGrad(
-            periode,
-            finnAlleInntektsforhold(person),
-            periode.skjaeringstidspunkt,
-        );
 
     const { postOverstyring, error, done } = useOverstyrDager();
     const graderteAndreYtelser = finnGraderteAndreYtelser(useGraderteAndreYtelser(), inntektsforhold);
@@ -169,7 +161,7 @@ export function OverstyrbarUtbetaling({
                     }
                     velgEndringshandling={setEndringshandling}
                     kanLeggeTilDager={kanStrekkes(periode, inntektsforhold)}
-                    kanVurdereArbeidstid={kanVurdereArbeidstid}
+                    kanVurdereArbeidstid={arbeidstidsvurdering.kanVurdereArbeidstid}
                     inntektsforholdReferanse={tilReferanse(inntektsforhold)}
                 />
             )}

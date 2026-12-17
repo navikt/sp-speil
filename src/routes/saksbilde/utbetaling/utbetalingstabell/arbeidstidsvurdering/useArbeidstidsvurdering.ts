@@ -29,18 +29,16 @@ interface Arbeidstidsvurdering {
     minimumSykdomsgradsoverstyringer: ApiMinimumSykdomsgradOverstyring[];
     // Vurderingen vises som lesevisning når perioden er hos beslutter eller er vurdert i en annen vedtaksperiode
     visesSomLesevisning: boolean;
+    kanVurdereArbeidstid: boolean;
 }
 
 export function useArbeidstidsvurdering(person: ApiSaksbildePerson, aktivPeriode: ActivePeriod): Arbeidstidsvurdering {
     const alleOverstyringer = useOverstyringer();
+    const alleInntektsforhold = finnAlleInntektsforhold(person);
     const overlappendeArbeidsgivere = getOverlappendeArbeidsgivere(person, aktivPeriode);
     const oppkuttedePerioder =
         getOppkuttedePerioder(overlappendeArbeidsgivere, aktivPeriode)?.filter((it) =>
-            harPeriodeDagerMedUnder20ProsentTotalGrad(
-                it,
-                finnAlleInntektsforhold(person),
-                aktivPeriode.skjaeringstidspunkt,
-            ),
+            harPeriodeDagerMedUnder20ProsentTotalGrad(it, alleInntektsforhold, aktivPeriode.skjaeringstidspunkt),
         ) ?? [];
     const minimumSykdomsgradsoverstyringer = finnOverstyringerForAktivInntektsforhold(
         alleOverstyringer,
@@ -81,12 +79,21 @@ export function useArbeidstidsvurdering(person: ApiSaksbildePerson, aktivPeriode
         );
     });
 
+    const visesSomLesevisning =
+        harPeriodeTilBeslutter ||
+        (harAlleDelperioderBlittVurdertSistIAndreVedtaksperioder && !erAktivperiodeBestemmendeForMinstEnDelperiode);
+
     return {
         overlappendeArbeidsgivere,
         oppkuttedePerioder,
         minimumSykdomsgradsoverstyringer,
-        visesSomLesevisning:
-            harPeriodeTilBeslutter ||
-            (harAlleDelperioderBlittVurdertSistIAndreVedtaksperioder && !erAktivperiodeBestemmendeForMinstEnDelperiode),
+        visesSomLesevisning,
+        kanVurdereArbeidstid:
+            !visesSomLesevisning &&
+            harPeriodeDagerMedUnder20ProsentTotalGrad(
+                aktivPeriode,
+                alleInntektsforhold,
+                aktivPeriode.skjaeringstidspunkt,
+            ),
     };
 }
