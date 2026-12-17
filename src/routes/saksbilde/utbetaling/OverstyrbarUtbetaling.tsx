@@ -187,7 +187,6 @@ export function OverstyrbarUtbetaling({
                             overlappendeArbeidsgivere={arbeidstidsvurdering.overlappendeArbeidsgivere}
                             initierendeVedtaksperiodeId={periode.vedtaksperiodeId}
                             setVurdererArbeidstid={avbryt}
-                            iDagoversikten
                         />
                     </OverstyringToolBar>
                 </Box>
