@@ -4,11 +4,14 @@ import { Mock, vi } from 'vitest';
 import {
     getGetAvviksvurderingForVilkarsgrunnlagQueryKey,
     useGetInfotrygdperioderForPerson,
+    useGetPerson,
+    useGetSaksbildeForPerson,
+    useGetVeilederStans,
 } from '@io/rest/generated/personer/personer';
 import { getHentRefusjonerQueryKey } from '@io/rest/generated/spleis/refusjon/refusjon';
 import { getHentVilkarsgrunnlagQueryKey } from '@io/rest/generated/spleis/vilkarsgrunnlag/vilkarsgrunnlag';
 import { useGetTilkomneInntektskilderForPerson } from '@io/rest/generated/tilkomne-inntekter/tilkomne-inntekter';
-import { refetchPersondata, useFetchPersonQuery } from '@state/person';
+import { refetchPersondata, useFetchPersonQuery, useVenterPåVarslerOverPersonlinja } from '@state/person';
 import { QueryClient, QueryKey } from '@tanstack/react-query';
 import { renderHook } from '@test-utils';
 
@@ -18,7 +21,7 @@ vi.mock('@io/rest/generated/personer/personer', async (importOriginal) => {
     }
     return {
         ...(await importOriginal<typeof import('@io/rest/generated/personer/personer')>()),
-        useGetSaksbildeForPerson: ferdig,
+        useGetSaksbildeForPerson: vi.fn(ferdig),
         useGetAktivOppgaveForPerson: ferdig,
         useGetTotrinnsvurderingForPerson: ferdig,
         useGetTildelingForPerson: ferdig,
@@ -26,6 +29,8 @@ vi.mock('@io/rest/generated/personer/personer', async (importOriginal) => {
         useGetArbeidsforholdForPerson: ferdig,
         useGetOverstyringerForPerson: ferdig,
         useGetInfotrygdperioderForPerson: vi.fn(),
+        useGetPerson: vi.fn(),
+        useGetVeilederStans: vi.fn(),
     };
 });
 vi.mock('@io/rest/generated/tilkomne-inntekter/tilkomne-inntekter', () => ({
@@ -61,6 +66,48 @@ describe('useFetchPersonQuery', () => {
 
         expect(result.current.error).toBeNull();
         expect(result.current.data).toEqual({});
+    });
+});
+
+describe('useVenterPåVarslerOverPersonlinja', () => {
+    beforeEach(() => {
+        mockRouter.setCurrentUrl(`/person/${personPseudoId}`);
+        (useGetInfotrygdperioderForPerson as Mock).mockReturnValue({ isLoading: false, data: [] });
+        (useGetTilkomneInntektskilderForPerson as Mock).mockReturnValue({ isLoading: false, data: [] });
+        (useGetSaksbildeForPerson as Mock).mockReturnValue({ isLoading: true });
+        (useGetPerson as Mock).mockReturnValue({ isPending: false, data: { andreIdentitetsnumre: [] } });
+        (useGetVeilederStans as Mock).mockReturnValue({ isPending: false, data: { erStanset: false } });
+    });
+
+    function venter() {
+        return renderHook(() => useVenterPåVarslerOverPersonlinja()).result.current;
+    }
+
+    it('venter til personen og veilederstans er hentet', () => {
+        (useGetPerson as Mock).mockReturnValue({ isPending: true });
+        expect(venter()).toBe(true);
+
+        (useGetPerson as Mock).mockReturnValue({ isPending: false, data: { andreIdentitetsnumre: [] } });
+        (useGetVeilederStans as Mock).mockReturnValue({ isPending: true });
+        expect(venter()).toBe(true);
+    });
+
+    it('venter ikke på saksbildet når personen ikke har andre identitetsnumre', () => {
+        expect(venter()).toBe(false);
+    });
+
+    it('venter på saksbildet når personen har andre identitetsnumre, siden varselet om andre fødselsnumre kommer derfra', () => {
+        (useGetPerson as Mock).mockReturnValue({ isPending: false, data: { andreIdentitetsnumre: ['12345678910'] } });
+        expect(venter()).toBe(true);
+
+        (useGetSaksbildeForPerson as Mock).mockReturnValue({ isLoading: false, data: {}, error: null });
+        expect(venter()).toBe(false);
+    });
+
+    it('venter ikke når personen eller veilederstans ikke kan hentes, så feilmeldingene vises', () => {
+        (useGetPerson as Mock).mockReturnValue({ isPending: false, error: new Error('Person') });
+        (useGetVeilederStans as Mock).mockReturnValue({ isPending: false, error: new Error('Veilederstans') });
+        expect(venter()).toBe(false);
     });
 });
 

@@ -14,9 +14,11 @@ import {
     useGetInfotrygdperioderForPerson,
     useGetOverstyringerForPerson,
     useGetPaVentForPerson,
+    useGetPerson,
     useGetSaksbildeForPerson,
     useGetTildelingForPerson,
     useGetTotrinnsvurderingForPerson,
+    useGetVeilederStans,
 } from '@io/rest/generated/personer/personer';
 import {
     ApiAvviksvurderingForVilkarsgrunnlag,
@@ -89,6 +91,16 @@ export const useFetchPersonQuery = () => {
         },
     };
 };
+
+export function useVenterPåVarslerOverPersonlinja(): boolean {
+    const personPseudoId = usePersonPseudoId();
+    const personQuery = useGetPerson(personPseudoId!, { query: { enabled: !!personPseudoId } });
+    const veilederStansQuery = useGetVeilederStans(personPseudoId!, { query: { enabled: !!personPseudoId } });
+    const { loading: saksbildetLaster } = useFetchPersonQuery();
+    const harAndreIdentitetsnumre = (personQuery.data?.andreIdentitetsnumre.length ?? 0) > 0;
+
+    return personQuery.isPending || veilederStansQuery.isPending || (harAndreIdentitetsnumre && saksbildetLaster);
+}
 
 export function useErPersonUnderLasting(): boolean {
     const personPseudoId = usePersonPseudoId();

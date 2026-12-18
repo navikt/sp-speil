@@ -15,6 +15,7 @@ import { InfovarselOmVeilederStans } from '@saksbilde/infovarselOmStans/Infovars
 import { PersonHeader } from '@saksbilde/personHeader';
 import { VarselOmFlerFødselsnumre } from '@saksbilde/varselOmFlerFødselsnumre/VarselOmFlerFødselsnumre';
 import { PersonStoreContext } from '@state/contexts/personStore';
+import { useVenterPåVarslerOverPersonlinja } from '@state/person';
 
 type LayoutProps = {
     params: Promise<{ personPseudoId: string }>;
@@ -41,6 +42,11 @@ export default function Layout({ children, params }: PropsWithChildren<LayoutPro
 
 const AktorScopedLayout = ({ children }: PropsWithChildren): ReactElement => {
     const [personStore] = useState(createStore());
+    const venterPåVarsler = useVenterPåVarslerOverPersonlinja();
+
+    if (venterPåVarsler) {
+        return <div className="saksbilde-grid" />;
+    }
 
     return (
         <PersonStoreContext.Provider value={personStore}>
