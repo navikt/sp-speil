@@ -1,24 +1,9 @@
 import { Begrep } from '@components/begrep/Begrep';
-import { useBegrepsforklaringer } from '@state/toggles';
 import { render, screen } from '@test-utils';
 import userEvent from '@testing-library/user-event';
 
-vi.mock('@state/toggles', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@state/toggles')>()),
-    useBegrepsforklaringer: vi.fn(),
-}));
-
 describe('Begrep', () => {
-    it('viser bare teksten når togglen er av', () => {
-        vi.mocked(useBegrepsforklaringer).mockReturnValue(false);
-        render(<Begrep>Syk (AGP)</Begrep>);
-
-        expect(screen.getByText('Syk (AGP)')).toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Syk (AGP)' })).not.toBeInTheDocument();
-    });
-
     it('viser bare teksten når begrepet mangler forklaring', () => {
-        vi.mocked(useBegrepsforklaringer).mockReturnValue(true);
         render(<Begrep>Syk</Begrep>);
 
         expect(screen.getByText('Syk')).toBeInTheDocument();
@@ -26,7 +11,6 @@ describe('Begrep', () => {
     });
 
     it('åpner forklaringen når saksbehandler klikker på begrepet', async () => {
-        vi.mocked(useBegrepsforklaringer).mockReturnValue(true);
         render(<Begrep>Syk (AGP)</Begrep>);
 
         await userEvent.click(screen.getByRole('button', { name: 'Syk (AGP)' }));
@@ -36,7 +20,6 @@ describe('Begrep', () => {
     });
 
     it('lenker til paragrafene i Lovdata Pro i forklaringen på Syk (Nav)', async () => {
-        vi.mocked(useBegrepsforklaringer).mockReturnValue(true);
         render(<Begrep>Syk (Nav)</Begrep>);
 
         await userEvent.click(screen.getByRole('button', { name: 'Syk (Nav)' }));
