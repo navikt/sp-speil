@@ -2,8 +2,6 @@ import { ReactNode } from 'react';
 
 import { BodyLong, Lookup } from '@navikt/ds-react';
 
-import { useBegrepsforklaringer } from '@state/toggles';
-
 import { begrepsforklaringer } from './begrepsforklaringer';
 
 interface BegrepProps {
@@ -11,14 +9,13 @@ interface BegrepProps {
 }
 
 /**
- * Viser begrepet som en Aksel Lookup med forklaring når togglen er på og begrepet har en forklaring.
+ * Viser begrepet som en Aksel Lookup med forklaring når begrepet har en forklaring.
  * Ellers vises bare teksten.
  */
 export function Begrep({ children }: BegrepProps): ReactNode {
-    const visForklaring = useBegrepsforklaringer();
     const forklaring = begrepsforklaringer[children];
 
-    if (!visForklaring || forklaring === undefined) return children;
+    if (forklaring === undefined) return children;
 
     return (
         <Lookup word={children}>

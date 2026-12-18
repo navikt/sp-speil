@@ -1,4 +1,3 @@
-import { useBegrepsforklaringer } from '@state/toggles';
 import { getUtbetalingstabellDag } from '@test-data/utbetalingstabell';
 import { render, screen } from '@test-utils';
 import { TestCellWrapper } from '@test-wrappers';
@@ -6,11 +5,6 @@ import userEvent from '@testing-library/user-event';
 
 import { DagtypeCell } from './DagtypeCell';
 import { Feriedag, SykedagNav, Utlandsoppholdsdag } from './utbetalingstabelldager';
-
-vi.mock('@state/toggles', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@state/toggles')>()),
-    useBegrepsforklaringer: vi.fn(() => false),
-}));
 
 describe('DagtypeCell', () => {
     it('viser EU-stjernene for Utlandsopphold', () => {
@@ -47,8 +41,7 @@ describe('DagtypeCell', () => {
         expect(screen.getByText('Syk (AGP)')).toBeVisible();
     });
 
-    it('viser forklaring på Syk (AGP) og Syk (Nav) når begrepsforklaringer er på', async () => {
-        vi.mocked(useBegrepsforklaringer).mockReturnValue(true);
+    it('viser forklaring på Syk (AGP) og Syk (Nav)', async () => {
         render(
             <TestCellWrapper>
                 <DagtypeCell tabelldag={getUtbetalingstabellDag({ erAGP: true })} />
@@ -61,8 +54,7 @@ describe('DagtypeCell', () => {
         expect(screen.getByRole('dialog', { name: 'Syk (AGP)' })).toHaveTextContent(/arbeidsgiverperioden/);
     });
 
-    it('viser farget plaster med strek for Syk (AGP) og Syk (Nav) når begrepsforklaringer er på', () => {
-        vi.mocked(useBegrepsforklaringer).mockReturnValue(true);
+    it('viser farget plaster med strek for Syk (AGP) og Syk (Nav)', () => {
         const { container } = render(
             <TestCellWrapper>
                 <DagtypeCell tabelldag={getUtbetalingstabellDag({ erAGP: true })} />
@@ -75,17 +67,6 @@ describe('DagtypeCell', () => {
         expect(agp).toHaveAttribute('color', 'var(--ax-bg-brand-blue-strong)');
         expect(nav).toHaveAttribute('color', 'var(--ax-bg-danger-strong)');
         expect(syk).toHaveAttribute('color', 'var(--ax-text-neutral)');
-    });
-
-    it('bruker vanlig farge på plasteret når begrepsforklaringer er av', () => {
-        vi.mocked(useBegrepsforklaringer).mockReturnValue(false);
-        const { container } = render(
-            <TestCellWrapper>
-                <DagtypeCell tabelldag={getUtbetalingstabellDag({ erAGP: true })} />
-            </TestCellWrapper>,
-        );
-
-        expect(container.querySelector('svg path')).toHaveAttribute('fill', 'var(--ax-text-neutral)');
     });
 
     it('prioriterer typen til den overstyrte dagen', () => {

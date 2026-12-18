@@ -12,15 +12,13 @@ import { IconEgenmelding } from '@saksbilde/table/icons/IconEgenmelding';
 import { IconFailure } from '@saksbilde/table/icons/IconFailure';
 import { IconFerie } from '@saksbilde/table/icons/IconFerie';
 import { IconPermisjon } from '@saksbilde/table/icons/IconPermisjon';
-import { IconSyk } from '@saksbilde/table/icons/IconSyk';
-import { useBegrepsforklaringer } from '@state/toggles';
 import { Utbetalingstabelldag } from '@typer/utbetalingstabell';
 
 import { dekorerTekst, dekorerTekstOverstyrtDag, lagEndringstekst } from './dagtypeUtils';
 
 import styles from './DagtypeCell.module.css';
 
-const getTypeIcon = (tabelldag?: Utbetalingstabelldag, sykeikonfarge?: string): ReactElement | null => {
+const getTypeIcon = (tabelldag: Utbetalingstabelldag | undefined, sykeikonfarge: string): ReactElement | null => {
     if (!tabelldag) return null;
 
     if (tabelldag.erAvvist || tabelldag.erForeldet) {
@@ -30,7 +28,7 @@ const getTypeIcon = (tabelldag?: Utbetalingstabelldag, sykeikonfarge?: string): 
     switch (tabelldag.dag.speilDagtype) {
         case 'Syk':
         case 'SykNav':
-            return sykeikonfarge ? <BandageIcon aria-hidden fontSize="1.5rem" color={sykeikonfarge} /> : <IconSyk />;
+            return <BandageIcon aria-hidden fontSize="1.5rem" color={sykeikonfarge} />;
         case 'Utlandsopphold':
             return <EarthIcon aria-hidden fontSize="1.25rem" data-testid="utlandsopphold-ikon" />;
         case 'Ferie':
@@ -65,11 +63,8 @@ export const DagtypeCell = ({ tabelldag, overstyrtDag: endretDag, ...rest }: Dag
     // En gradert annen ytelse endrer fordelingen, ikke dagtypen, så cellen viser den opprinnelige dagen
     const fordeling = endretDag?.gradertAnnenYtelse;
     const overstyrtDag = fordeling ? undefined : endretDag;
-    const visBegrepsforklaringer = useBegrepsforklaringer();
     const tekst = dekorerTekstOverstyrtDag(overstyrtDag) ?? dekorerTekst(tabelldag);
-    const sykeikonfarge = visBegrepsforklaringer
-        ? ((tekst && sykeikonfarger[tekst]) ?? 'var(--ax-text-neutral)')
-        : undefined;
+    const sykeikonfarge = (tekst && sykeikonfarger[tekst]) ?? 'var(--ax-text-neutral)';
     const ikon = getTypeIcon(overstyrtDag, sykeikonfarge) ?? getTypeIcon(tabelldag, sykeikonfarge);
     const endringstekst = lagEndringstekst(tabelldag, endretDag);
 

@@ -3,7 +3,6 @@ import { useAtom, useAtomValue } from 'jotai';
 import type { SetStateAction } from 'react';
 
 import { erUtvikling } from '@/env';
-import { useMounted } from '@hooks/useMounted';
 import { atomWithLocalStorage, atomWithSessionStorage } from '@state/jotai';
 
 export type ToggleState = {
@@ -13,7 +12,6 @@ export type ToggleState = {
     kanOverstyreAlleMedlemskapsstatuser: boolean;
     nyttVarseldesign: boolean;
     nyttSaksbildeoppsett: boolean;
-    begrepsforklaringer: boolean;
 };
 
 type SessionToggleState = Omit<ToggleState, 'utviklersnacks'>;
@@ -24,7 +22,6 @@ const defaultToggleState: SessionToggleState = {
     kanOverstyreAlleMedlemskapsstatuser: false,
     nyttVarseldesign: false,
     nyttSaksbildeoppsett: false,
-    begrepsforklaringer: false,
 };
 
 const toggleState = atomWithSessionStorage<SessionToggleState>('toggleState', defaultToggleState);
@@ -78,12 +75,6 @@ export function useNyttVarseldesign(): boolean {
 
 export function useNyttSaksbildeoppsett(): boolean {
     return useAtomValue(toggleState).nyttSaksbildeoppsett && erUtvikling;
-}
-
-export function useBegrepsforklaringer(): boolean {
-    const { begrepsforklaringer } = useAtomValue(toggleState);
-    const mounted = useMounted();
-    return mounted && begrepsforklaringer && erUtvikling;
 }
 
 export const useUtviklersnacks = (): boolean => useAtomValue(utviklersnacksState);
