@@ -12,13 +12,14 @@ import { IconEgenmelding } from '@saksbilde/table/icons/IconEgenmelding';
 import { IconFailure } from '@saksbilde/table/icons/IconFailure';
 import { IconFerie } from '@saksbilde/table/icons/IconFerie';
 import { IconPermisjon } from '@saksbilde/table/icons/IconPermisjon';
+import { IconSyk } from '@saksbilde/table/icons/IconSyk';
 import { Utbetalingstabelldag } from '@typer/utbetalingstabell';
 
 import { dekorerTekst, dekorerTekstOverstyrtDag, lagEndringstekst } from './dagtypeUtils';
 
 import styles from './DagtypeCell.module.css';
 
-const getTypeIcon = (tabelldag: Utbetalingstabelldag | undefined, sykeikonfarge: string): ReactElement | null => {
+const getTypeIcon = (tabelldag?: Utbetalingstabelldag, sykeikonfarge?: string): ReactElement | null => {
     if (!tabelldag) return null;
 
     if (tabelldag.erAvvist || tabelldag.erForeldet) {
@@ -28,7 +29,7 @@ const getTypeIcon = (tabelldag: Utbetalingstabelldag | undefined, sykeikonfarge:
     switch (tabelldag.dag.speilDagtype) {
         case 'Syk':
         case 'SykNav':
-            return <BandageIcon aria-hidden fontSize="1.5rem" color={sykeikonfarge} />;
+            return sykeikonfarge ? <BandageIcon aria-hidden fontSize="1.5rem" color={sykeikonfarge} /> : <IconSyk />;
         case 'Utlandsopphold':
             return <EarthIcon aria-hidden fontSize="1.25rem" data-testid="utlandsopphold-ikon" />;
         case 'Ferie':
@@ -64,7 +65,7 @@ export const DagtypeCell = ({ tabelldag, overstyrtDag: endretDag, ...rest }: Dag
     const fordeling = endretDag?.gradertAnnenYtelse;
     const overstyrtDag = fordeling ? undefined : endretDag;
     const tekst = dekorerTekstOverstyrtDag(overstyrtDag) ?? dekorerTekst(tabelldag);
-    const sykeikonfarge = (tekst && sykeikonfarger[tekst]) ?? 'var(--ax-text-neutral)';
+    const sykeikonfarge = tekst ? sykeikonfarger[tekst] : undefined;
     const ikon = getTypeIcon(overstyrtDag, sykeikonfarge) ?? getTypeIcon(tabelldag, sykeikonfarge);
     const endringstekst = lagEndringstekst(tabelldag, endretDag);
 
@@ -79,7 +80,7 @@ export const DagtypeCell = ({ tabelldag, overstyrtDag: endretDag, ...rest }: Dag
     );
 };
 
-// Fargen følger teksten som vises, så ikon og tekst alltid hører sammen
+// Fargen følger teksten som vises, så ikon og tekst alltid hører sammen. Andre sykedager beholder IconSyk
 const sykeikonfarger: Partial<Record<string, string>> = {
     'Syk (AGP)': 'var(--ax-bg-brand-blue-strong)',
     'Syk (Nav)': 'var(--ax-bg-danger-strong)',
