@@ -2,7 +2,6 @@ import { ReactNode } from 'react';
 
 import { LovdataLenke } from '@components/LovdataLenke';
 
-// Utkast til PoC. Tekstene må kvalitetssikres av fagpersoner før de tas i bruk.
 export const begrepsforklaringer: Partial<Record<string, ReactNode>> = {
     'Syk (AGP)':
         'Sykedag i arbeidsgiverperioden. Arbeidsgiveren betaler sykepenger de første 16 kalenderdagene, og Nav utbetaler ikke for disse dagene.',
