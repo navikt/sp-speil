@@ -63,10 +63,21 @@ describe('DagtypeCell', () => {
             </TestCellWrapper>,
         );
 
-        const [agp, nav, syk] = container.querySelectorAll('svg');
+        const [agp, nav] = container.querySelectorAll('svg');
         expect(agp).toHaveAttribute('color', 'var(--ax-bg-brand-blue-strong)');
         expect(nav).toHaveAttribute('color', 'var(--ax-bg-danger-strong)');
-        expect(syk).toHaveAttribute('color', 'var(--ax-text-neutral)');
+    });
+
+    it('beholder det vanlige plasterikonet for andre sykedager', () => {
+        const { container } = render(
+            <TestCellWrapper>
+                <DagtypeCell tabelldag={getUtbetalingstabellDag()} />
+            </TestCellWrapper>,
+        );
+
+        expect(screen.getByText('Syk')).toBeVisible();
+        expect(container.querySelector('svg')).not.toHaveAttribute('color');
+        expect(container.querySelector('svg path')).toHaveAttribute('fill', 'var(--ax-text-neutral)');
     });
 
     it('prioriterer typen til den overstyrte dagen', () => {
