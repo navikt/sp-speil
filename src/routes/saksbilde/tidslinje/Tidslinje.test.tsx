@@ -2,11 +2,18 @@ import mockRouter from 'next-router-mock';
 import { useEffect } from 'react';
 import { Mock } from 'vitest';
 
+import { useOrganisasjonQuery, useOrganisasjonerQuery } from '@external/sparkel-aareg/useOrganisasjonQuery';
 import { useGetInfotrygdperioderForPerson } from '@io/rest/generated/personer/personer';
-import { ApiBeregnetPeriode, ApiPeriodetilstand, ApiSaksbildePerson } from '@io/rest/generated/spesialist.schemas';
+import {
+    ApiBeregnetPeriode,
+    ApiPeriodetilstand,
+    ApiSaksbildePerson,
+    ApiTilkommenInntekt,
+} from '@io/rest/generated/spesialist.schemas';
 import { Tidslinje } from '@saksbilde/tidslinje/Tidslinje';
 import { useSetActivePeriodIdUtenPerson } from '@state/periode';
 import { useFetchPersonQuery } from '@state/person';
+import { useHentTilkommenInntektQuery } from '@state/tilkommenInntekt';
 import { useNyttSaksbildeoppsett } from '@state/toggles';
 import { enArbeidsgiver } from '@test-data/arbeidsgiver';
 import { enBehandling } from '@test-data/behandling';
@@ -25,10 +32,10 @@ vi.mock('@io/rest/generated/personer/personer', () => ({ useGetInfotrygdperioder
 vi.mock('@io/rest/generated/notater/notater', () => ({
     useGetNotatVedtaksperiodeIderForPerson: () => ({ data: [], isLoading: false }),
 }));
-vi.mock('@state/tilkommenInntekt', () => ({ useHentTilkommenInntektQuery: () => ({ data: [] }) }));
+vi.mock('@state/tilkommenInntekt', () => ({ useHentTilkommenInntektQuery: vi.fn() }));
 vi.mock('@external/sparkel-aareg/useOrganisasjonQuery', () => ({
-    useOrganisasjonQuery: () => ({ data: undefined, isLoading: false }),
-    useOrganisasjonerQuery: () => ({ navnMap: new Map(), isLoading: false }),
+    useOrganisasjonQuery: vi.fn(),
+    useOrganisasjonerQuery: vi.fn(),
 }));
 vi.mock('@state/oppgave', () => ({
     useAktivOppgaveForPeriode: () => null,
@@ -85,6 +92,8 @@ describe('Tidslinje', () => {
             data: [{ fom: '2019-01-01', tom: '2019-01-31' }],
             isLoading: false,
         });
+        (useHentTilkommenInntektQuery as Mock).mockReturnValue({ data: [] });
+        mockOrganisasjonsoppslag({ henter: false });
     });
 
     describe('med toggelen på', () => {
@@ -422,6 +431,43 @@ describe('Tidslinje', () => {
         });
     });
 
+    describe('med tilkommen inntekt', () => {
+        const organisasjonsnummer = '896929119';
+
+        beforeEach(() => {
+            (useNyttSaksbildeoppsett as Mock).mockReturnValue(true);
+            (useHentTilkommenInntektQuery as Mock).mockReturnValue({
+                data: [{ organisasjonsnummer, inntekter: [enTilkommenInntekt(organisasjonsnummer)] }],
+            });
+            gåTil(`/person/${personPseudoId}`);
+        });
+
+        it('viser skjelettet til navnene på de tilkomne inntektene er hentet', () => {
+            mockOrganisasjonsoppslag({ organisasjonsnummer, henter: true });
+
+            const { container } = renderTidslinje();
+
+            expect(container.querySelectorAll('[data-tidslinje-skjelettrad]').length).toBeGreaterThan(0);
+            expect(screen.queryByText(organisasjonsnummer)).not.toBeInTheDocument();
+        });
+
+        it('viser navnet fra enhetsregisteret', () => {
+            mockOrganisasjonsoppslag({ organisasjonsnummer, navn: 'SAUEFABRIKK AS', henter: false });
+
+            renderTidslinje();
+
+            expect(screen.getByText('Sauefabrikk AS')).toBeInTheDocument();
+        });
+
+        it('viser organisasjonsnummeret når enhetsregisteret ikke har navnet', () => {
+            mockOrganisasjonsoppslag({ organisasjonsnummer, henter: false });
+
+            renderTidslinje();
+
+            expect(screen.getByText(organisasjonsnummer)).toBeInTheDocument();
+        });
+    });
+
     describe('mens personen lastes', () => {
         beforeEach(() => {
             (useNyttSaksbildeoppsett as Mock).mockReturnValue(true);
@@ -468,6 +514,39 @@ function renderTidslinje(medPerson: ApiSaksbildePerson = person, valgtPeriodeId?
 function renderTidslinjeSomLaster() {
     (useFetchPersonQuery as Mock).mockReturnValue({ loading: true, data: undefined });
     return render(<Tidslinje />);
+}
+
+function mockOrganisasjonsoppslag({
+    organisasjonsnummer,
+    navn,
+    henter,
+}: {
+    organisasjonsnummer?: string;
+    navn?: string;
+    henter: boolean;
+}) {
+    (useOrganisasjonQuery as Mock).mockReturnValue({
+        data: organisasjonsnummer && navn ? { organisasjonsnummer, navn } : undefined,
+        isEnabled: true,
+        isPending: henter,
+    });
+    (useOrganisasjonerQuery as Mock).mockReturnValue({
+        navnMap: new Map(organisasjonsnummer && navn ? [[organisasjonsnummer, navn]] : []),
+        isLoading: henter,
+    });
+}
+
+function enTilkommenInntekt(organisasjonsnummer: string): ApiTilkommenInntekt {
+    return {
+        tilkommenInntektId: 'c2a7e5d1-4b8f-4e3a-9d6c-1f0b3a5e7c92',
+        organisasjonsnummer,
+        periode: { fom: '2020-01-01', tom: '2020-01-31' },
+        periodebelop: '10000',
+        ekskluderteUkedager: [],
+        fjernet: false,
+        erDelAvAktivTotrinnsvurdering: false,
+        events: [],
+    };
 }
 
 function VelgPeriode({ id }: { id: string }) {

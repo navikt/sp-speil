@@ -4,6 +4,7 @@ import { ReactElement } from 'react';
 import { Bleed, BodyShort, Box, HStack, Skeleton, VStack } from '@navikt/ds-react';
 
 import { ErrorBoundary } from '@components/ErrorBoundary';
+import { useOrganisasjonerQuery } from '@external/sparkel-aareg/useOrganisasjonQuery';
 import { TidslinjeContent } from '@saksbilde/tidslinje/TidslinjeContent';
 import { useLagredeTidslinjerader } from '@saksbilde/tidslinje/lagredeTidslinjerader';
 import { finnAlleInntektsforhold } from '@state/inntektsforhold/inntektsforhold';
@@ -11,6 +12,7 @@ import { useActivePeriod } from '@state/periode';
 import { useFetchPersonQuery } from '@state/person';
 import { finnSykefraværstilfelle } from '@state/sykefraværstilfelle';
 import { useTabgruppe } from '@state/tab';
+import { useHentTilkommenInntektQuery } from '@state/tilkommenInntekt';
 
 export function Tidslinje(): ReactElement {
     return (
@@ -24,8 +26,13 @@ function TidslinjeContainer(): ReactElement | null {
     const { loading, data: person = null } = useFetchPersonQuery();
     const activePeriod = useActivePeriod(person);
     const tabgruppe = useTabgruppe();
+    const { personPseudoId } = useParams<{ personPseudoId: string }>();
+    const { data: tilkomneInntekter } = useHentTilkommenInntektQuery(personPseudoId);
+    const { isLoading: henterOrganisasjonsnavn } = useOrganisasjonerQuery(
+        tilkomneInntekter?.map((inntektskilde) => inntektskilde.organisasjonsnummer) ?? [],
+    );
 
-    if (loading) {
+    if (loading || henterOrganisasjonsnavn) {
         return <TimelineSkeleton />;
     }
     if (!person) {

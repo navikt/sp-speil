@@ -19,7 +19,8 @@ export const useOrganisasjonerQuery = (organisasjonsnumre: string[]) => {
         queries: organisasjonsnumre.map(organisasjonQueryOptions),
     });
 
-    const isLoading = queries.some((q) => q.isPending || q.isFetching);
+    // Et ugyldig organisasjonsnummer slås ikke opp, så spørringen står som pending for alltid
+    const isLoading = queries.some((q) => q.isEnabled && q.isPending);
 
     const navnMap = new Map<string, string>();
     queries.forEach((query, index) => {
