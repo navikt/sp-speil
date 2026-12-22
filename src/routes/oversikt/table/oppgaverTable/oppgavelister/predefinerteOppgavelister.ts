@@ -543,4 +543,15 @@ export const PREDEFINERTE_OPPGAVELISTER: [Oppgaveliste, ...Oppgaveliste[]] = [
             tillatteVarsler: varsler('SB_EX_1'),
         },
     },
+    {
+        id: 'medlemskap-ikke-oppfylt-uten-medlemskapsegenskap',
+        navn: 'Medlemskap ikke oppfylt - uten medlemskapsegenskap',
+        params: {
+            erTildelt: false,
+            ingenAvEgenskapene: ingen(ApiEgenskap.MEDLEMSKAP),
+            sorteringsfelt: ApiOppgaveSorteringsfelt.behandlingOpprettetTidspunkt,
+            sorteringsrekkefoelge: ApiSorteringsrekkefølge.STIGENDE,
+            minstEttAvVarslene: [varsler('RV_MV_2')],
+        },
+    },
 ];
