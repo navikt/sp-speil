@@ -63,7 +63,7 @@
     "dependencies": {
         "@grafana/faro-web-sdk": "^2.16.1",
         "@grafana/faro-web-tracing": "^2.16.1",
-        "@hookform/resolvers": "^7.0.20",
+        "@hookform/resolvers": "^7.0.21",
         "@navikt/aksel-icons": "^8.24.0",
         "@navikt/analytics-types": "0.0.13",
         "@navikt/ds-css": "^8.24.0",
@@ -75,10 +75,10 @@
         "@prometheus-io/client": "^0.16.1",
         "@tanstack/react-query": "^5.108.7",
         "dayjs": "^1.11.23",
-        "groq": "^7.0.0",
+        "groq": "^7.1.0",
         "jotai": "^3.1.0",
         "jotai-family": "^1.1.0",
-        "next": "^16.5.1",
+        "next": "^16.5.2",
         "next-themes": "^0.4.6",
         "pino": "^10.4.0",
         "pino-socket": "^8.0.0",
@@ -89,7 +89,7 @@
         "zod": "^4.6.7"
     },
     "devDependencies": {
-        "@babel/core": "8.1.7",
+        "@babel/core": "8.1.8",
         "@rolldown/plugin-babel": "0.3.2",
         "@tailwindcss/postcss": "^4.3.5",
         "@testing-library/dom": "^10.4.2",
@@ -114,7 +114,7 @@
         "sass": "^1.109.0",
         "tailwindcss": "^4.3.5",
         "typescript": "^7.0.2",
-        "vite": "^8.4.3",
+        "vite": "^8.4.4",
         "vitest": "^5.1.2"
     }
 }
