@@ -14,7 +14,7 @@ import useExposeQueryClient from '@app/useExposeQueryClient';
 import { Bruker, BrukerContext } from '@auth/brukerContext';
 import { AnonymizationProvider } from '@components/anonymization/context';
 import { useLoadingToast } from '@hooks/useLoadingToast';
-import { prøvPåNyttVedForbigåendeFeil } from '@io/rest/retry';
+import { lagQueryClient } from '@io/rest/queryClient';
 import { InnblikkScript } from '@observability/InnblikkScript';
 import { initInstrumentation } from '@observability/faro';
 import { settInnblikkAnalyseId } from '@observability/innblikk';
@@ -23,7 +23,7 @@ import { hydrateFilters } from '@oversikt/table/state/filter';
 import { useFetchPersonQuery } from '@state/person';
 import { hydrateToggleState } from '@state/toggles';
 import { useSetVarsler } from '@state/varsler';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import '@utils/dayjs.setup';
 
 initInstrumentation();
@@ -37,9 +37,7 @@ type Props = {
 
 export const Providers = ({ children, bruker, analyseId, innblikkKode }: PropsWithChildren<Props>): ReactElement => {
     settInnblikkAnalyseId(analyseId);
-    const [queryClient] = useState(
-        () => new QueryClient({ defaultOptions: { queries: { retry: prøvPåNyttVedForbigåendeFeil } } }),
-    );
+    const [queryClient] = useState(lagQueryClient);
     const [atomValues] = useState(getAtomValues);
     useExposeQueryClient(queryClient);
 
